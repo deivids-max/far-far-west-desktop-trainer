@@ -1,0 +1,2 @@
+eb94909c13cd0352036bd855e82b9bd657147f45a1cdc3a84450a00d6c1bf92e  FFWTrainer-0.4.0-beta.7.zip
+27781ba0ae2def69d988f79206dfbccf3b7386220024d1b9dc04b9b79b0e0c4f  FFWTrainer-source-0.4.0-beta.7.zip

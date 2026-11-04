@@ -1,0 +1,36 @@
+{
+  "tag": "v0.4.0-beta.7",
+  "targetCommit": "1f57efb3ec90a9c3115f0e62d9684d116519538d",
+  "title": "FFWTrainer 0.4.0-beta.7 — safe edits and recovery",
+  "body": "# FFWTrainer 0.4.0-beta.7\n\n- Cancel delayed Apply when the selected progress entry or input context changes. Repeated entry loads reuse the active trainer; stopping cancels its native loop.\n- Setting an absent or zero-XP item to level 1 now grants ownership while preserving existing partial XP.\n- Recover readable settings in primary, rollback, then backup order. Failed writes retain the only complete backup.\n- Reuse unchanged Joker previews and invalidate them after refresh, language, selection, search or mode changes.\n- Keep the Trainer-specific canvas/input modules and standalone runtime dependencies in the package.\n\nInstall the runtime ZIP by copying the contents of GameRoot into the Far Far West Steam game folder. Use the Nexus mod 2 player framework, UE4SS 3.0.1.1183 Frostburn, file 242. Framework DLLs, settings and signatures are supplied by that dependency. The source ZIP is a separate developer download.\n\nValidation: the three-mod source audit passed 120 native Lua test files and two Wasmoon fixture tests. The standalone candidate passed 46/46 native Lua files and 48/48 Wasmoon test files, including both fixture tests. Native UObject/save calls are simulated; no new live gameplay, FPS or native disk-durability result is claimed.\n\n应用会在所选进度或输入上下文改变后取消；重复载入复用现有实例，停止时取消循环。等级 1 可正确获得未拥有的条目；设置按主文件、回滚文件、备份顺序恢复，失败写入保留完整备份。奇术卡预览缓存会在相关状态变化时更新。运行包与源码包分开提供，按安装指南复制 GameRoot 内容安装。\n",
+  "assets": [
+    {
+      "name": "FFWTrainer-0.4.0-beta.7.zip",
+      "bytes": 181513,
+      "sha256": "eb94909c13cd0352036bd855e82b9bd657147f45a1cdc3a84450a00d6c1bf92e",
+      "blob": "89d397ca8f0c943f0757f63a640debfbbd3f3af1",
+      "contentType": "application/zip"
+    },
+    {
+      "name": "FFWTrainer-source-0.4.0-beta.7.zip",
+      "bytes": 283534,
+      "sha256": "27781ba0ae2def69d988f79206dfbccf3b7386220024d1b9dc04b9b79b0e0c4f",
+      "blob": "2c316f1be7b17ccd66d691bd92dd25f501c37def",
+      "contentType": "application/zip"
+    },
+    {
+      "name": "release-manifest.json",
+      "bytes": 516,
+      "sha256": "efb370217f9904ccb826e3ce636a6d6993966641fa2452f32456b447a760b3bf",
+      "blob": "fa1dce1a3792937d34c80d9001139ffded78c04f",
+      "contentType": "application/json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 195,
+      "sha256": "b44efea03b9a08c134c2815001ed56bc12b538bd1de381e9a2b29c2f07ab8fbc",
+      "blob": "9ff9f02602368e03abb802c2c6c80efa94171245",
+      "contentType": "text/plain"
+    }
+  ]
+}
