@@ -1,3 +1,5 @@
+local previous=_G.FFWTrainer
+if previous and previous.enabled then return previous end
 -- Runtime API guard runs before loading modules or registering native work.
 for _,api in ipairs({'RegisterKeyBind','ExecuteInGameThread','LoopInGameThreadWithDelay'}) do
     if type(_G[api])~='function' then
@@ -36,10 +38,12 @@ end
 S.limit=module('UpgradeLimit').new{getController=function() return Spawner.context().controller end}
 local settingsPath=directory..'/../Data/settings.json'
 local settings={unlimited=false,spawnMode='ground'}
-local saved=Bridge.readFile(settingsPath)
-if saved then
-    local ok,value=pcall(Json.decode,saved)
-    if ok and type(value)=='table' then settings=value end
+for _,path in ipairs({settingsPath,settingsPath..'.rollback',settingsPath..'.bak'}) do
+    local saved=Bridge.readFile(path)
+    if saved then
+        local ok,value=pcall(Json.decode,saved)
+        if ok and type(value)=='table' then settings=value;break end
+    end
 end
 settings.unlimited=settings.unlimited==true
 settings.spawnMode=settings.spawnMode=='direct' and 'direct' or 'ground'
@@ -122,7 +126,9 @@ function S.action(action,value)
     local inputSource=S.renderer and S.renderer.mouse
     local spawning=action=='spawn'
     local applying=action=='apply' and S.ui.visible and S.ui.section~='jokers' and S.ui.section~='settings'
+    if action=='apply' and not applying then return end
     local selectedId=S.ui.selectedId
+    local applySection,applyRevision=S.ui.section,S.ui.inputRevision
     local spawnMode=S.ui.spawnMode
     if spawning then
         if spawnPending or not S.ui.visible or S.ui.section~='jokers' then return end
@@ -142,6 +148,9 @@ function S.action(action,value)
             end
             local read,reason,inputError=inputs(applying)
             if applying and not read then rejectApply('input',reason,inputError);render();return end
+            if applying and (S.ui.selectedId~=selectedId or S.ui.section~=applySection or S.ui.inputRevision~=applyRevision) then
+                rejectApply('dispatch','selection_changed');render();return
+            end
             if spawning and (S.ui.section~='jokers' or S.ui.selectedId~=selectedId or S.ui.spawnMode~=spawnMode) then return end
             S.ui:action(action,value)
             if applying and S.ui.lastApplyResult then recordApply(S.ui.lastApplyResult) end
@@ -177,7 +186,12 @@ function S.update()
     end
     if S.visible then render() end
 end
-function S.stop() S.enabled=false;S.ui.visible=false;S.visible=false;S.renderer:hide();S.limit:stop() end
+local updateTimer
+function S.stop()
+    S.enabled=false;S.ui.visible=false;S.visible=false
+    if updateTimer and type(CancelDelayedAction)=='function' then CancelDelayedAction(updateTimer);updateTimer=nil end
+    S.renderer:hide();S.limit:stop()
+end
 local function bind(key,fn) if Key and Key[key] then RegisterKeyBind(Key[key],fn) end end
 bind('F2',function() S.toggle() end)
 bind('F4',function() S.toggle('jokers') end)
@@ -187,6 +201,6 @@ for _,entry in ipairs({{'F5',-1},{'F6',1}}) do bind(entry[1],function()
     if S.visible then ExecuteInGameThread(function() protected(function() if not S.enabled or not S.visible then return end;inputs();S.ui:move(entry[2]);render() end) end) end
 end) end
 bind('F7',S.hide);bind('F8',S.hide)
-LoopInGameThreadWithDelay(250,function() if S.enabled then protected(S.update) end end)
-log('in-game trainer 0.4.0-beta.6 loaded: F2 toolkit, F4 joker search, F1 apply, F3 spawn. Desktop commands are disabled.')
+updateTimer=LoopInGameThreadWithDelay(250,function() if S.enabled then protected(S.update) end end)
+log('in-game trainer 0.4.0-beta.7 loaded: F2 toolkit, F4 joker search, F1 apply, F3 spawn. Desktop commands are disabled.')
 return S

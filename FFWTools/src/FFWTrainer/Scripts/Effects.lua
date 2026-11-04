@@ -251,9 +251,15 @@ register('jokerSlowAndSteady','item','攻速损失、散布减少分别使用曲
     return {attackSpeedBonus=metric('攻击速度加值',n>0 and -Effects.curve('C_Joker_SlowAndSteady_FireRate',n) or 0,'percent'),
         spreadReduction=metric('散布角度减少比例',n>0 and Effects.curve('C_Joker_SlowAndSteady_Accuracy',n) or 0,'percent')}
 end,'4 份后攻速 -30%、散布角度 -70%；总散布角度限制在 0–20 度')
-register('jokerLunge','item','近战距离和判定范围使用同一曲线',item..'F_GetMeleeWeaponAttackTraceRadius',function(n)
-    local v=Effects.curve('C_Joker_Lunge',n)
-    return {meleeRangeBonus=metric('近战判定距离加成',v,'percent'),meleeAngleBonus=metric('近战判定范围加成',v,'percent')}
+register('jokerLunge','item','近战距离和判定范围使用同一曲线',item..'F_GetMeleeWeaponAttackTraceRadius',function(n,i)
+    local v
+    if i.runtimeCurves then
+        v=(i.runtimeCurves.C_Joker_Lunge or {})[n]
+    else
+        v=Effects.curve('C_Joker_Lunge',n)
+    end
+    return {meleeRangeBonus=metric('近战判定距离加成',v,'percent',nil,nil,'C_Joker_Lunge'),
+        meleeAngleBonus=metric('近战判定范围加成',v,'percent',nil,nil,'C_Joker_Lunge')}
 end,'4 份后本卡两项均为 +55%')
 register('jokerCoinFlip','hero','正反两面伤害倍率分别使用曲线',impact..' @11442–11872',function(n)
     return {headsDamageMultiplier=metric('硬币正面时伤害倍率',Effects.curve('C_Joker_Coinflip_Bonus',n),'multiplier'),
@@ -687,8 +693,8 @@ function Effects.preview(id,counts,inputs,increment)
             if spellRules[spellId] then
                 local currentCd=Effects.spellCooldown(counts,context)
                 local nextCd=Effects.spellCooldown(changed(counts),nextContext)
-                current.metrics['spellCooldown'..spell.slot]=metric(label..'完整冷却',currentCd.seconds,'seconds',nil,nil,currentCd.missing)
-                after.metrics['spellCooldown'..spell.slot]=metric(label..'完整冷却',nextCd.seconds,'seconds',nil,nil,nextCd.missing)
+                current.metrics['spellCooldown'..spell.slot]=metric(label..'完整冷却',currentCd.seconds,'seconds',nil,nil,currentCd.missing or (spell.baseCooldown==nil and '法术基础冷却'))
+                after.metrics['spellCooldown'..spell.slot]=metric(label..'完整冷却',nextCd.seconds,'seconds',nil,nil,nextCd.missing or (nextSpell.baseCooldown==nil and '法术基础冷却'))
             end
             local key
             if spellId=='jokercastaway' then context.otherSpellRemaining=spell.remaining;nextContext.otherSpellRemaining=nextSpell.remaining;key='remainingAfterCast'
@@ -714,6 +720,42 @@ function Effects.preview(id,counts,inputs,increment)
                 if result.metrics.cooldownMultiplier then result.metrics.cooldownMultiplier.detailOnly=true end
             end
         end
+    end
+    local healthCard=healthCurves[card.id] or card.id=='jokerGoliath' or card.id=='jokerWellFed'
+        or card.id=='jokerUpgradeHeal' or card.id=='jokerCheapSkate' or card.id=='jokerTweakDealer'
+    if healthCard then
+        if card.id=='jokerCheapSkate' then
+            -- The native cache belongs to the present count; the next refresh
+            -- recomputes it using the current mission gold.
+            afterInputs.cheapSkateBonusHealth=nil
+        end
+        current.metrics.combinedMaxHealth=Effects.maxHealth(inputs.heroCounts or counts,inputs)
+        after.metrics.combinedMaxHealth=Effects.maxHealth(afterInputs.heroCounts or changed(counts),afterInputs)
+        local observed=inputs.maxHealth
+        if observed~=nil and current.metrics.combinedMaxHealth.value~=nil
+            and math.abs(observed-current.metrics.combinedMaxHealth.value)>.001 then
+            current.metrics.combinedMaxHealth.value=observed
+            after.metrics.combinedMaxHealth.value=nil
+            after.metrics.combinedMaxHealth.missing='未读取的生命修正'
+        end
+        for _,result in ipairs({current,after}) do
+            for _,key in ipairs({'flatHealth','healthMultiplierDelta'}) do
+                if result.metrics[key] then result.metrics[key].aggregateOnly=true end
+            end
+        end
+    end
+    if card.id=='jokerUpgradeAccuracy' or card.id=='jokerSlowAndSteady' then
+        local function spread(source)
+            local slow=count(source,'jokerSlowAndSteady')
+            return metric('散布角度减少比例',clamp(.05*count(source,'jokerUpgradeAccuracy')+
+                (slow>0 and Effects.curve('C_Joker_SlowAndSteady_Accuracy',slow) or 0),0,1),'percent')
+        end
+        current.metrics.combinedSpreadReduction=spread(inputs.itemCounts)
+        after.metrics.combinedSpreadReduction=spread(afterInputs.itemCounts)
+        for _,result in ipairs({current,after}) do if result.metrics.spreadReduction then
+            result.metrics.spreadReduction.aggregateOnly=true
+            result.metrics.spreadReduction.label='本卡散布角度减少比例（封顶前）'
+        end end
     end
     refreshResult(current);refreshResult(after)
     local lines={card.name,card.description,'当前 '..numberText(n)..' 份 → 选取后 '..numberText(n+increment)..' 份',

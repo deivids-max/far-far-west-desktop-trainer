@@ -1,5 +1,17 @@
 # Changelog / 更新记录
 
+## 0.4.0-beta.7 — 2026-11-04
+
+- Cancel delayed Apply when the selected progress entry or input context changes. Repeated entry loads reuse the active trainer; stopping cancels its native loop.
+- Setting an absent or zero-XP item to level 1 now grants ownership while preserving existing partial XP.
+- Recover readable settings in primary, rollback, then backup order. Failed writes retain the only complete backup.
+- Reuse unchanged Joker previews and invalidate them after refresh, language, selection, search or mode changes.
+- Keep the Trainer-specific canvas/input modules and standalone runtime dependencies in the package.
+
+Three-mod source audit: 120 native Lua files and two Wasmoon fixtures passed. Standalone candidate: 46/46 native Lua files and 48/48 Wasmoon test files passed. Native UObject/save calls are simulated; no new live gameplay, FPS or disk-durability validation.
+
+修复延迟应用的选择校验、等级 1 所有权、设置恢复与备份保护；缓存奇术卡预览并保留专用画布/输入模块。新增独立包回归与清单核对。
+
 ## 0.4.0-beta.6 — 2026-10-29
 
 - Reject unreadable or stale target input instead of applying a previous value.

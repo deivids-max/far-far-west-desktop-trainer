@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0-beta.6",
+  "version": "0.4.0-beta.7",
   "channel": "beta",
   "game": "Far Far West",
   "dataBaseline": "0.3.0.7",
@@ -11,7 +11,7 @@
   "ue4ssBuild": "1183",
   "ue4ssSourceCommit": "cdbc0b66cb2bb5b4a3d2f69b6e61a8460961e54c",
   "ue4ssDllSha256": "c273e7228687b647226fd63d7ca65888d313ece6be18996ec1320d00a5efe1f8",
-  "runtimeValidation": "43/43 offline Lua test files passed. On the local Nexus file 242 / UE4SS 1183 setup, the user confirmed same-value Apply and gold +1 persisted after returning to the title and re-entering the saloon. Other level fields, computers and multiplayer roles were not certified by this check.",
+  "runtimeValidation": "2026-11-04 source-tree audit: 120 native Lua test files and two Wasmoon fixture tests passed across three mods. Standalone regression checks cover apply selection, preview caching, level-one ownership, settings recovery and package mapping. Native UObject/save calls are simulated; no new live gameplay, FPS or native disk-durability validation. Standalone candidate: 46/46 native Lua test files and 48/48 Wasmoon test files passed, including both fixture tests.",
   "framework": "UE4SS",
   "installation": "manual-copy",
   "id": "FFWTrainer",

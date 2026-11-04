@@ -1,6 +1,6 @@
-# Far Far West — 游戏内修改器（0.4.0-beta.6）
+# Far Far West — 游戏内修改器（0.4.0-beta.7）
 
-[English](README.md) · [下载 beta.6](https://github.com/ohhhhhhhhha/far-far-west-desktop-trainer/releases/tag/v0.4.0-beta.6) · [完整安装指南](INSTALL.zh-CN.md)
+[English](README.md) · [下载 beta.7](https://github.com/ohhhhhhhhha/far-far-west-desktop-trainer/releases/tag/v0.4.0-beta.7) · [完整安装指南](INSTALL.zh-CN.md)
 
 玩家优先安装 [Nexus 游戏专用框架（mod 2）](https://www.nexusmods.com/farfarwest/mods/2?tab=files)。选择 UE4SS-FarFarWest 3.0.1.1183 Frostburn 玩家主文件（文件 242）。它自带游戏签名与配置，本内容包不覆盖这些框架文件。[UE4SS GitHub](https://github.com/UE4SS-RE/RE-UE4SS)保留为上游来源。
 
@@ -14,4 +14,4 @@ F2 打开修改器，F4 中英搜索奇术卡。永久进度在酒馆修改：�
 
 原创代码和文档采用 [MIT](LICENSE)，游戏资料与依赖遵循[第三方声明](THIRD-PARTY-NOTICES.md)。
 
-43/43 份离线 Lua 测试通过。本机 Nexus 1183 环境已由用户确认：同值应用通过，金币增加 1 后回标题重新进入酒馆仍保留。本次检查不涵盖全部等级字段、每台电脑或所有联机身份。
+2026-11-04 三个 Mod 的源码审计通过 120 份原生 Lua 测试及两项 Wasmoon 夹具测试。本独立候选包通过 46/46 份原生 Lua 测试及 48/48 份 Wasmoon 测试（含两项夹具测试）。本独立包补充应用选择、预览缓存、等级 1 所有权、设置恢复与打包映射回归。测试中的原生 UObject 和保存边界由模拟实现；本次发布没有新增实机游戏、帧率或磁盘耐久性验收。

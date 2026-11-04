@@ -1,10 +1,10 @@
-# Trainer installation, use and recovery — 0.4.0-beta.6
+# Trainer installation, use and recovery — 0.4.0-beta.7
 
 ## Required downloads
 
 1. **Framework:** [UE4SS for FarFarWest — Nexus mod 2](https://www.nexusmods.com/farfarwest/mods/2?tab=files), by anro / AnroG772. Select the player Main File **UE4SS-FarFarWest**, version **3.0.1.1183 / Frostburn**, file 242 (archive named UE4SS-FarFarWest-v3.0.1-1183-frostburn.zip). Do not select the zDEV developer package. Check the current page if the game or framework has since updated.
 
-2. **Content mod:** download **FFWTrainer-0.4.0-beta.6.zip** from the Trainer release files. The source ZIP is for development and is not the install package.
+2. **Content mod:** download **FFWTrainer-0.4.0-beta.7.zip** from the Trainer release files. The source ZIP is for development and is not the install package.
 
 Install the complete Nexus player package, including its game-specific signatures and configuration. [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) is the upstream source project.
 

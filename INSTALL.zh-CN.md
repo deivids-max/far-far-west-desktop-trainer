@@ -1,10 +1,10 @@
-# 修改器安装、应用与回滚指南 — 0.4.0-beta.6
+# 修改器安装、应用与回滚指南 — 0.4.0-beta.7
 
 ## 下载正确的两个包
 
 1. **框架：**优先使用 [Nexus 游戏专用 UE4SS（mod 2）](https://www.nexusmods.com/farfarwest/mods/2?tab=files)，作者 anro / AnroG772。选择玩家主文件 **UE4SS-FarFarWest**，当前核对版本为 **3.0.1.1183 / Frostburn**、文件 242，说明中的包名为 UE4SS-FarFarWest-v3.0.1-1183-frostburn.zip。不要选 zDEV 开发包；游戏更新后应重新核对页面说明。
 
-2. **内容 Mod：**从修改器发布文件下载 **FFWTrainer-0.4.0-beta.6.zip**。source 源码 ZIP 用于开发，不是安装包。
+2. **内容 Mod：**从修改器发布文件下载 **FFWTrainer-0.4.0-beta.7.zip**。source 源码 ZIP 用于开发，不是安装包。
 
 请完整安装 Nexus 玩家包及其配套的游戏签名与配置。[UE4SS GitHub 项目](https://github.com/UE4SS-RE/RE-UE4SS)是框架的上游源码项目。
 

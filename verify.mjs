@@ -10,6 +10,7 @@ export async function runTrainerChecks({root,LuaFactory,wasmPath,sharedRoot,nexu
   await factory.mountFile('/Nexus1183/UEHelpers.lua',await fs.readFile(path.join(nexusRoot,'ue4ss/Mods/shared/UEHelpers/UEHelpers.lua'),'utf8'));
   await factory.mountFile('/Nexus1183/UE4SS-settings.ini',await fs.readFile(path.join(nexusRoot,'ue4ss/UE4SS-settings.ini'),'utf8'));
  }
+ await factory.mountFile('/package-manifest.json',await fs.readFile(path.join(root,'package-manifest.json'),'utf8'));
  await mount('FFWTools');await factory.mountFile('/FFWTools/tests/Data/.keep','');
  if(sharedRoot){
   await factory.mountFile('/FFWTools/tests/overlay_mouse_engine.lua',await fs.readFile(path.join(sharedRoot,'FFWTools/tests/overlay_mouse_engine.lua'),'utf8'));

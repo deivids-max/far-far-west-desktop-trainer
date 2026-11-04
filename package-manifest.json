@@ -125,6 +125,10 @@
     {
       "source": "FFWTools/src/FFWTrainer/Scripts/MousePanel.lua",
       "path": "GameRoot/FarFarWest/Binaries/Win64/ue4ss/Mods/FFWTrainer/Scripts/MousePanel.lua"
+    },
+    {
+      "source": "RELEASE_NOTES.md",
+      "path": "RELEASE_NOTES.md"
     }
   ],
   "directories": [
@@ -186,10 +190,16 @@
     "FFWTools/tests/joker_weapon_completion_test.lua",
     "FFWTools/tests/locale_core_test.lua",
     "FFWTools/tests/overlay_mouse_engine.lua",
+    "FFWTools/tests/stats_testlib.lua",
     "FFWTools/tests/testlib.lua",
     "FFWTools/tests/trainer_apply_dispatch_test.lua",
     "FFWTools/tests/trainer_apply_reasons_test.lua",
     "FFWTools/tests/trainer_asset_loading_test.lua",
+    "FFWTools/tests/trainer_audit_20261104_main_test.lua",
+    "FFWTools/tests/trainer_audit_20261104_package_test.lua",
+    "FFWTools/tests/trainer_audit_20261104_preview_test.lua",
+    "FFWTools/tests/trainer_audit_20261104_progress_test.lua",
+    "FFWTools/tests/trainer_audit_20261104_recovery_test.lua",
     "FFWTools/tests/trainer_bridge_test.lua",
     "FFWTools/tests/trainer_compatibility_test.lua",
     "FFWTools/tests/trainer_deferred_callbacks_test.lua",
@@ -212,6 +222,7 @@
     "NEXUS-PROFILE.json",
     "README.md",
     "README.zh-CN.md",
+    "RELEASE_NOTES.md",
     "THIRD-PARTY-NOTICES.md",
     "licenses/UE4SS.txt",
     "package-manifest.json",

@@ -38,6 +38,7 @@ function Controller:refresh()
     self.progress=self.options.read and self.options.read() or Progress.read()
     self.unlimited=self.options.getUnlimited and self.options.getUnlimited() or {enabled=false}
     if self.section=='jokers' and self.options.inventory then self.inventory=self.options.inventory() end
+    self.preview=nil
     self:select(self.selectedId)
 end
 function Controller:toggle(sectionId)
@@ -121,9 +122,15 @@ function Controller:model()
         model.heading=L.choose('没有匹配结果','No matches');model.detail=L.choose('请修改搜索词或清空搜索框。','Change or clear the search text.')
     elseif self.section=='jokers' then
         model.heading=L.card(selected.id,'name')
-        local snapshot=self.inventory or require('Inventory').fromSnapshot({})
-        local index=1;for i,e in ipairs(entries) do if e.id==selected.id then index=i end end
-        local page=Spawner.page(snapshot,index,nil,self.query,self.spawnMode)
+        local preview=self.preview
+        if not preview or preview.id~=selected.id or preview.query~=self.query or preview.mode~=self.spawnMode or preview.locale~=L.revision then
+            local snapshot=self.inventory or require('Inventory').fromSnapshot({})
+            local index=1;for i,e in ipairs(entries) do if e.id==selected.id then index=i end end
+            preview={id=selected.id,query=self.query,mode=self.spawnMode,locale=L.revision,
+                page=Spawner.page(snapshot,index,nil,self.query,self.spawnMode)}
+            self.preview=preview
+        end
+        local page=preview.page
         model.detail=page.plainDetail or page.detail;model.noBonus=page.noBonus
         model.canSpawn=self.options.canSpawn and self.options.canSpawn() or false
     else

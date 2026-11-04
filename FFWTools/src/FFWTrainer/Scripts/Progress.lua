@@ -255,7 +255,7 @@ function P.apply(id,text,context)
             assert(nativeLevel(levels,c.gameInstance,old)==details.before,'Native level formula changed')
             assert(nativeLevel(levels,c.gameInstance,details.rawAfter)==value,'Native target level does not match')
         end
-        if details.before==value then
+        if details.before==value and (entry.type~='level' or old>0) then
             details.rawAfter=old;details.after=value;stage='unchanged';return
         end
         stage='write'

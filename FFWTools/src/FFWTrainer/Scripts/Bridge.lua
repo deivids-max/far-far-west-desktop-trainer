@@ -10,15 +10,21 @@ function Bridge.writeFile(path,text)
     local f,err=io.open(temp,'wb');if not f then return nil,err end
     local written,writeError=f:write(text);local closed,closeError=f:close()
     if not written or not closed then return nil,writeError or closeError end
-    local ok,renameError=os.rename(temp,path);if ok then return true end
+    local ok,renameError=os.rename(temp,path)
+    if ok then os.remove(path..'.bak');os.remove(path..'.rollback');return true end
     -- Windows Lua cannot ReplaceFile. A brief absent destination is tolerated by
     -- readers; never expose a partially written JSON document.
-    local backup=path..'.bak';os.remove(backup)
+    local backup=path..'.bak'
     local old=io.open(path,'rb');if not old then return nil,renameError end;old:close()
-    local moved,moveError=os.rename(path,backup);if not moved then return nil,moveError end
+    -- A recovered backup may be the only valid version. Keep it until the new
+    -- file is installed, even if the current primary is malformed.
+    local rollback=backup
+    local saved=io.open(backup,'rb')
+    if saved then saved:close();rollback=path..'.rollback';os.remove(rollback) end
+    local moved,moveError=os.rename(path,rollback);if not moved then return nil,moveError end
     ok,renameError=os.rename(temp,path)
-    if not ok then os.rename(backup,path);return nil,renameError end
-    os.remove(backup);return true
+    if not ok then os.rename(rollback,path);return nil,renameError end
+    os.remove(backup);os.remove(path..'.rollback');return true
 end
 local function decode(text)
     if type(text)~='string' then return nil end

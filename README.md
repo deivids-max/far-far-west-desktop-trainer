@@ -1,6 +1,6 @@
-# Far Far West — In-game Trainer (0.4.0-beta.6)
+# Far Far West — In-game Trainer (0.4.0-beta.7)
 
-[简体中文](README.zh-CN.md) · [Download beta.6](https://github.com/ohhhhhhhhha/far-far-west-desktop-trainer/releases/tag/v0.4.0-beta.6) · [Full installation guide](INSTALL.en.md)
+[简体中文](README.zh-CN.md) · [Download beta.7](https://github.com/ohhhhhhhhha/far-far-west-desktop-trainer/releases/tag/v0.4.0-beta.7) · [Full installation guide](INSTALL.en.md)
 
 Use the [Far Far West Nexus player framework (mod 2)](https://www.nexusmods.com/farfarwest/mods/2?tab=files). Install the UE4SS-FarFarWest 3.0.1.1183 Frostburn player Main File, file 242. Its game signatures and settings are part of that framework; this content package does not overwrite them. [UE4SS upstream](https://github.com/UE4SS-RE/RE-UE4SS) is credited as the source project.
 
@@ -14,4 +14,4 @@ If the target input cannot be read, Apply is cancelled and the panel shows the r
 
 Original code/documentation use [MIT](LICENSE); game material and dependencies retain their respective rights. See [third-party notices](THIRD-PARTY-NOTICES.md).
 
-43/43 offline Lua test files passed. On the local Nexus 1183 setup, the user confirmed same-value Apply and gold +1 persisted after a title-screen return and saloon reload. This check does not certify every level field, computer or multiplayer role.
+The 2026-11-04 audit passed 120 native Lua test files and two Wasmoon fixture tests across the three-mod source tree. The standalone candidate passed 46/46 native Lua test files and 48/48 Wasmoon test files (including both fixture tests). This release adds regressions for apply selection, preview caching, level-one ownership, settings recovery and package mapping. Native UObject and save boundaries in these tests are simulated; this release has no new live gameplay, FPS or disk-durability validation.

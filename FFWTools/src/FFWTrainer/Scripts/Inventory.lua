@@ -167,11 +167,18 @@ end
 function I.observeBelowHeal(component,gameInstance)
     local ps=field(component,'PlayerState')
     local hp,maximum=number(field(ps,'playerHeal')),number(field(ps,'playerMaxHeal'))
-    if not hp or not maximum or hp<=0 or hp>=maximum then return false end
-    local pawn=ps:GetPawn()
-    if not pawn:IsLocallyControlled() then return false end
+    if hp==nil or maximum==nil then
+        if componentKey(component)==hitMeCache.key then hitMeCache={} end
+        return false
+    end
+    if hp<=0 or hp>=maximum then return false end
     local key=componentKey(component)
     if not key then return false end
+    -- This event can replace the native timer cache. Discard the previous
+    -- observation before any fallible reads; a failed refresh is not old data.
+    if key==hitMeCache.key then hitMeCache={} end
+    local pawn=ps:GetPawn()
+    if not pawn:IsLocallyControlled() then return false end
     local lib=StaticFindObject('/Game/Gamework/BPFL_FunctionLibrary.BPFL_FunctionLibrary_C'):GetCDO()
     local has,value={},{}
     gameInstance=gameInstance or require('UEHelpers').GetGameInstance()
@@ -263,13 +270,19 @@ function I.readObjects(gameInstance,playerState,pawn)
         local remaining=number(field(runtimeStats,F['cooldown'..slot]))
         input['spellCooldown'..slot]=remaining
         local spell=read('Spell'..slot..'CDO',function()
-            local cls=field(playerState,'spell'..slot..'Runtime')
+            -- Let the outer read boundary retain reflection failures as an
+            -- unknown slot. The tolerant field() helper would turn them into
+            -- an apparently empty slot and suppress an applicable spell bonus.
+            local cls=unwrap(playerState['spell'..slot..'Runtime'])
             if not cls or not cls:IsValid() then return nil end
             local cdo=cls:GetCDO();local element=number(field(cdo,'element'))
             return {slot=slot,element=element and (elements[element] or 'None'),
                 baseCooldown=number(field(cdo,'spellCooldown')),remaining=remaining}
         end)
-        if spell then spells[#spells+1]=spell end
+        if spell then spells[#spells+1]=spell
+        elseif s.readErrors['Spell'..slot..'CDO'] then
+            spells[#spells+1]={slot=slot,remaining=remaining,readFailed=true}
+        end
     end
     if #spells>0 then input.spells=spells end
     local manager=field(gameInstance,'refItemManager')
@@ -360,7 +373,27 @@ function I.readObjects(gameInstance,playerState,pawn)
         -- Keep those values off other weapon groups: a bow's cache is not a banjo's cache.
         s.inputsByItem.itemHero=copy(heldInputs)
     end
+    -- Sample the same live curve used by F_GetMeleeWeaponAttackTraceRadius.
+    -- Only primitive samples survive this read; no curve UObject is retained.
+    input.runtimeCurves={C_Joker_Lunge={}}
     local snapshot=I.fromSnapshot(s)
+    local samples={[0]=true}
+    for _,itemName in ipairs(Cards.get('jokerLunge').availableOnItems) do
+        local n=Effects.count(I.group(snapshot,itemName).counts,'jokerLunge')
+        samples[n]=true;samples[n+1]=true
+    end
+    local curveValues=read('C_Joker_Lunge',function()
+        local curve=StaticFindObject('/Game/Spells/Jokers/JokerCurve/C_Joker_Lunge.C_Joker_Lunge')
+        assert(curve and curve:IsValid(),'C_Joker_Lunge is not loaded')
+        local values={}
+        for n in pairs(samples) do
+            local v=number(curve:GetFloatValue(n))
+            assert(v and v==v and math.abs(v)<math.huge,'Unreadable C_Joker_Lunge value')
+            values[n]=v
+        end
+        return values
+    end)
+    if curveValues then input.runtimeCurves.C_Joker_Lunge=curveValues end
     if nonempty(heldName) then
         local heldGroup=I.group(snapshot,heldName)
         local heroValues=snapshot.inputsByItem.itemHero
@@ -373,7 +406,9 @@ function I.readObjects(gameInstance,playerState,pawn)
     end
     return snapshot
 end
-function I.read()
+function I.resetContext() hitMeCache={} end
+function I.read(context)
+    if context then return I.readObjects(context.gameInstance,context.playerState,context.pawn) end
     local helpers=require('UEHelpers')
     local controller=helpers.GetPlayerController()
     return I.readObjects(helpers.GetGameInstance(),field(controller,'PlayerState'),field(controller,'Pawn'))
