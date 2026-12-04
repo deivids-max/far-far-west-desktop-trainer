@@ -37,16 +37,19 @@ for _,school in ipairs({
     entries[#entries+1]={id=school[1]..'Level',nameZh=school[2]..'魔法等级',nameEn=school[3]..' magic level',
         category='magic',type='level',inventoryKey=school[1],min=1,max=100}
 end
--- Halloween 2026: verified against the live cosmetic price tables and
--- runtime inventory keys. *Cauldron keys are deposited ritual state, not stock.
+-- Halloween 2026 currencies (candles, feathers, pumpkins, skulls) removed for game 0.4.0.0:
+-- the event ended and its cosmetics are bought with gold.
+-- Game 0.4.0.0: currencies the game's own stats page (UI_Equipment_PlayerStats) reads
+-- from runtimeInventory, like gold. Fishcoins come from selling fish; jingle bells are the
+-- Christmas event pickup.
 for _,resource in ipairs({
-    {'hauntedCandles','幽灵蜡烛（活动代币）','Haunted candles','moneyHauntedCandle'},
-    {'halloweenFeathers','万圣节羽毛','Halloween feathers','moneyHauntedFeather'},
-    {'halloweenPumpkins','万圣节南瓜','Halloween pumpkins','moneyHauntedPumpkin'},
-    {'halloweenSkulls','万圣节骷髅','Halloween skulls','moneyHauntedSkull'},
+    {'questTokens','任务代币','Quest tokens','moneyQuestToken'},
+    {'tickets','票券','Tickets','moneyTicket'},
+    {'fishcoins','鱼币','Fishcoins','moneyFishcoin'},
+    {'jingleBells','圣诞铃铛','Jingle bells','moneyJingleBell'},
 }) do
     entries[#entries+1]={id=resource[1],nameZh=resource[2],nameEn=resource[3],type='resource',
-        inventoryKey=resource[4],min=0,max=9999999,event='halloween2026'}
+        inventoryKey=resource[4],min=0,max=9999999}
 end
 local byId={}
 for _,e in ipairs(entries) do e.category=e.category or e.type;byId[e.id]=e end
