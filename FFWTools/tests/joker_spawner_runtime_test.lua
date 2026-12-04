@@ -102,24 +102,24 @@ mod.update();eq(#generated,1,'refresh does not repeat spawn')
 keys[Key.F3]();eq(#generated,1,'two-second throttle retained')
 now=now+3;keys[Key.F3]();eq(#generated,2)
 mod.action('section','settings');mod.action('spawnMode','direct')
-eq(Json.decode(files['settings.json']).spawnMode,'direct');eq(Json.decode(files['settings.json']).unlimited,false)
+eq(Json.decode(files['settings.json']).spawnMode,'direct');eq(Json.decode(files['settings.json']).unlimited,nil,'the removed budget switch is not saved')
 mod.action('section','jokers');now=now+3;keys[Key.F3]();eq(directGranted,1);eq(#generated,2)
 mod.action('section','resources');mod.renderer.values.target='6';keys[Key.F1]();eq(applied,1)
 mod.update();eq(applied,1,'refresh does not save')
-mod.action('section','settings');mod.action('unlimited');eq(limit.enabled,true);eq(limitCalls,1)
-eq(Json.decode(files['settings.json']).unlimited,true)
+mod.action('section','settings');mod.action('unlimited');eq(limit.enabled,false);eq(limitCalls,0,'game 0.4.0.0: no budget switch')
+eq(Json.decode(files['settings.json']).unlimited,nil)
 keys[Key.F7]();eq(mod.visible,false);keys[Key.F1]();keys[Key.F3]();eq(applied,1);eq(#generated,2)
 keys[Key.F4]();mod.renderer.values.query='UpgradeDamage';mod.update();keys[Key.F3]();eq(#generated,2)
 pawn.GetFullName=function() return 'BP_Player_Lobby_C /Game/Levels/L_Lobby.L_Lobby:PersistentLevel.Local' end
 now=now+3;mod.renderer.values.query='LightWeight';mod.update();keys[Key.F3]();eq(#generated,2);eq(mod.ui:model().canSpawn,false)
 mod.stop();eq(mod.enabled,false);eq(limit.enabled,false);eq(mod.errors,0)
 keys={};local reloaded=dofile(arg[1] or 'FFWTools/src/FFWTrainer/Scripts/main.lua')
-eq(reloaded.ui.spawnMode,'direct','saved mode restored on startup');eq(limitCalls,1,'settings wait for the game thread');reloaded.update();eq(limitCalls,2);eq(limit.enabled,true)
+eq(reloaded.ui.spawnMode,'direct','saved mode restored on startup');reloaded.update();eq(limitCalls,0,'no budget switch to restore')
 eq(applied,1);reloaded.stop();
 -- Delayed game-thread work must not turn a burst of key presses into a spawn backlog.
 keys={};pawn.GetFullName=function() return 'BP_Player_C /Game/Levels/L_Map_FarWest.L_Map_FarWest:PersistentLevel.Player' end
 local queuedMod=dofile(arg[1] or 'FFWTools/src/FFWTrainer/Scripts/main.lua')
-keys[Key.F2]();queuedMod.action('section','settings');queuedMod.action('spawnMode','ground');eq(Json.decode(files['settings.json']).unlimited,true,'mode changes preserve the saved budget toggle before its first restore tick');keys[Key.F4]()
+keys[Key.F2]();queuedMod.action('section','settings');queuedMod.action('spawnMode','ground');eq(Json.decode(files['settings.json']).unlimited,nil,'mode changes do not write the removed budget switch');keys[Key.F4]()
 local queue={};ExecuteInGameThread=function(fn) queue[#queue+1]=fn end
 local before=#generated
 for i=1,100 do keys[Key.F3]() end

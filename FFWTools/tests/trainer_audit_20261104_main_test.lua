@@ -67,7 +67,7 @@ T.test('repeated entry loads in one live VM reuse the active trainer and registr
 end)
 T.test('stopping releases the native loop and is idempotent',function()
  T.eq(type(timers[41]),'function');mod.stop();T.eq(timers[41],nil,'native loop must not retain the stopped trainer')
- T.eq(cancelled,1);mod.stop();T.eq(cancelled,1);T.eq(stopped,2)
+ T.eq(cancelled,1);mod.stop();T.eq(cancelled,1) -- game 0.4.0.0: no upgrade-budget module to stop
 end)
 loadfile=originalLoad
 T.finish()

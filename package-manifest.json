@@ -59,10 +59,6 @@
       "path": "GameRoot/FarFarWest/Binaries/Win64/ue4ss/Mods/FFWTrainer/Scripts/Bridge.lua"
     },
     {
-      "source": "FFWTools/src/FFWTrainer/Scripts/UpgradeLimit.lua",
-      "path": "GameRoot/FarFarWest/Binaries/Win64/ue4ss/Mods/FFWTrainer/Scripts/UpgradeLimit.lua"
-    },
-    {
       "source": "FFWTools/src/FFWTrainer/Scripts/Json.lua",
       "path": "GameRoot/FarFarWest/Binaries/Win64/ue4ss/Mods/FFWTrainer/Scripts/Json.lua"
     },
@@ -136,7 +132,8 @@
   ],
   "obsoleteFiles": [
     "GameRoot/FarFarWest/Binaries/Win64/ue4ss/Mods/FFWTrainer/Scripts/ProgressPanel.lua",
-    "GameRoot/FFWTrainer/FFWTrainer.exe"
+    "GameRoot/FFWTrainer/FFWTrainer.exe",
+    "FarFarWest/Binaries/Win64/ue4ss/Mods/FFWTrainer/Scripts/UpgradeLimit.lua"
   ],
   "sourceFiles": [
     ".github/workflows/release.yml",
@@ -160,7 +157,6 @@
     "FFWTools/src/FFWTrainer/Scripts/Spawner.lua",
     "FFWTools/src/FFWTrainer/Scripts/TrainerUI.lua",
     "FFWTools/src/FFWTrainer/Scripts/TrainerView.lua",
-    "FFWTools/src/FFWTrainer/Scripts/UpgradeLimit.lua",
     "FFWTools/src/FFWTrainer/Scripts/UpgradeRules.lua",
     "FFWTools/src/FFWTrainer/Scripts/WeaponRules.lua",
     "FFWTools/src/FFWTrainer/Scripts/main.lua",
@@ -215,8 +211,6 @@
     "FFWTools/tests/trainer_spawn_modes_test.lua",
     "FFWTools/tests/trainer_stale_click_test.lua",
     "FFWTools/tests/trainer_travel_cleanup_test.lua",
-    "FFWTools/tests/trainer_upgrade_context_test.lua",
-    "FFWTools/tests/trainer_upgrade_limit_test.lua",
     "INSTALL.en.md",
     "INSTALL.zh-CN.md",
     "LICENSE",

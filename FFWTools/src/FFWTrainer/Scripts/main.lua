@@ -13,7 +13,7 @@ end
 local directory=debug.getinfo(1,'S').source:sub(2):gsub('\\','/'):match('^(.*)/')
 assert(directory,'FFWTrainer needs a file-backed entry point')
 local shared={Cards=true,Effects=true,Inventory=true,Panel=true,HeroRules=true,WeaponRules=true,UpgradeRules=true}
-local allowed={Spawner=true,Progress=true,Bridge=true,UpgradeLimit=true,Json=true,Locale=true,TrainerUI=true,TrainerView=true,CanvasView=true,MousePanel=true}
+local allowed={Spawner=true,Progress=true,Bridge=true,Json=true,Locale=true,TrainerUI=true,TrainerView=true,CanvasView=true,MousePanel=true}
 local modules,environment={},nil;local globalRequire=require
  environment=setmetatable({require=function(name)
     if not shared[name] and not allowed[name] then return globalRequire(name) end
@@ -35,9 +35,8 @@ local function protected(fn)
     if not ok then S.errors=S.errors+1;if S.lastError~=tostring(err) then S.lastError=tostring(err);log(err) end end
     return ok,err
 end
-S.limit=module('UpgradeLimit').new{getController=function() return Spawner.context().controller end}
 local settingsPath=directory..'/../Data/settings.json'
-local settings={unlimited=false,spawnMode='ground'}
+local settings={spawnMode='ground'}
 for _,path in ipairs({settingsPath,settingsPath..'.rollback',settingsPath..'.bak'}) do
     local saved=Bridge.readFile(path)
     if saved then
@@ -45,37 +44,28 @@ for _,path in ipairs({settingsPath,settingsPath..'.rollback',settingsPath..'.bak
         if ok and type(value)=='table' then settings=value;break end
     end
 end
-settings.unlimited=settings.unlimited==true
+-- Game 0.4.0.0 removed the total upgrade budget, and with it the trainer's budget switch;
+-- an old saved switch is dropped and not written back.
+settings.unlimited=nil
 settings.spawnMode=settings.spawnMode=='direct' and 'direct' or 'ground'
-local restoreUnlimited=settings.unlimited
-local function writeSettings(unlimited,mode)
+local function writeSettings(mode)
     local nextSettings={};for k,v in pairs(settings) do nextSettings[k]=v end
-    nextSettings.unlimited=unlimited;nextSettings.spawnMode=mode
+    nextSettings.spawnMode=mode
     local ok,err=Bridge.writeFile(settingsPath,Json.encode(nextSettings))
     if ok then settings=nextSettings end
     return ok,err
 end
 local function setSpawnMode(mode)
     if mode~='ground' and mode~='direct' then return false,'无效的刷卡方式。','Invalid Joker mode.' end
-    local ok,err=writeSettings(settings.unlimited,mode)
+    local ok,err=writeSettings(mode)
     if not ok then log(err);return false,'设置未保存，请重试。','Settings could not be saved; try again.' end
     return true,'刷卡方式已保存。','Joker mode saved.'
-end
-local function setUnlimited(enabled)
-    local previous=S.limit:status().enabled
-    local ok,zh,en=S.limit:setEnabled(enabled);if not ok then return ok,zh,en end
-    local written,err=writeSettings(enabled,settings.spawnMode)
-    if not written then
-        S.limit:setEnabled(previous);log(err)
-        return false,'设置未保存，已恢复原状态。','Settings could not be saved; the previous state was restored.'
-    end
-    return true,zh,en
 end
 S.ui=module('TrainerUI').new{read=Progress.read,inventory=function()
     local context=Spawner.context()
     return Inventory.readObjects(context.gameInstance,context.playerState,context.pawn)
 end,apply=Progress.apply,spawn=Spawner.spawn,
-    canSpawn=Spawner.canSpawn,getUnlimited=function() return S.limit:status() end,setUnlimited=setUnlimited,setSpawnMode=setSpawnMode,spawnMode=settings.spawnMode}
+    canSpawn=Spawner.canSpawn,setSpawnMode=setSpawnMode,spawnMode=settings.spawnMode}
 local function inputs(requireTarget)
     if not S.ui.visible or not S.renderer.attached then return false,'panel_unavailable' end
     local query=S.renderer:input('query');if query and S.ui.section~='settings' then S.ui:setQuery(query) end
@@ -176,11 +166,9 @@ end
 local lastTick=-math.huge
 function S.update()
     if not S.enabled then return end
-    if restoreUnlimited then restoreUnlimited=false;S.limit:setEnabled(true) end
     inputs()
     local now=os.time()
     if now~=lastTick then
-        S.limit:tick()
         if S.visible then L.refresh();S.ui:refresh() end
         lastTick=now
     end
@@ -190,7 +178,7 @@ local updateTimer
 function S.stop()
     S.enabled=false;S.ui.visible=false;S.visible=false
     if updateTimer and type(CancelDelayedAction)=='function' then CancelDelayedAction(updateTimer);updateTimer=nil end
-    S.renderer:hide();S.limit:stop()
+    S.renderer:hide()
 end
 local function bind(key,fn) if Key and Key[key] then RegisterKeyBind(Key[key],fn) end end
 bind('F2',function() S.toggle() end)

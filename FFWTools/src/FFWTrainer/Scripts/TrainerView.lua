@@ -25,12 +25,11 @@ function V.layout(m,vp)
     local left=math.floor(w*.34);local right=left+42;local rw=w-right-24
     if m.section=='settings' then
         text(m.heading,24,138,w-48,21,'#E2B969')
-        button('unlimited',m.unlimited and L.choose('[开] 总点数解限','[ON] Unlimited total budget') or L.choose('[关] 总点数解限','[OFF] Unlimited total budget'),24,192,math.min(w-48,470),44,'unlimited')
-        text(L.choose('刷卡方式','Joker mode'),24,252,w-48,17,'#E2B969')
+        text(L.choose('刷卡方式','Joker mode'),24,192,w-48,17,'#E2B969')
         local mw=(math.min(w-48,600)-8)/2
-        button('mode-ground',L.choose('生成到地面','Drop on ground'),24,294,mw,40,'spawnMode','ground',m.spawnMode=='ground')
-        button('mode-direct',L.choose('直接获得','Gain directly'),32+mw,294,mw,40,'spawnMode','direct',m.spawnMode=='direct')
-        c[#c+1]={kind='scrollText',id='detail',text=m.detail,resetKey='settings',x=24,y=352,width=w-48,height=h-510,size=17}
+        button('mode-ground',L.choose('生成到地面','Drop on ground'),24,234,mw,40,'spawnMode','ground',m.spawnMode=='ground')
+        button('mode-direct',L.choose('直接获得','Gain directly'),32+mw,234,mw,40,'spawnMode','direct',m.spawnMode=='direct')
+        c[#c+1]={kind='scrollText',id='detail',text=m.detail,resetKey='settings',x=24,y=292,width=w-48,height=h-450,size=17}
     else
         input('query',m.query,m.queryKey,L.choose('搜索中文 / English','Search Chinese / English'),24,126,left)
         local rowHeight=math.min(44,math.floor((h-280)/8))

@@ -69,7 +69,7 @@ With the game closed, back up Mods/FFWTrainer outside Mods. Replace its Scripts 
 - F1 or Apply: apply the selected permanent progress target.
 - F3: use the selected Joker mode while the Joker page is open in a mission.
 - F5/F6: previous/next item. Mouse: category, row and page selection, text entry and scrolling.
-- Settings: choose ground pickup or direct acquisition; F3 uses that choice. The total-point budget option still uses the game's original equipment menu.
+- Settings: choose ground pickup or direct acquisition; F3 uses that choice.
 - F7/F8 hide the trainer when switching to those other optional panels. The framework also binds console keys; their existence is not proof that a Trainer action succeeded.
 
 For resources/levels:

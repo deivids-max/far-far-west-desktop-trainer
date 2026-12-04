@@ -7,6 +7,8 @@
 - Button captions are drawn as text above the template button; its own caption row is clipped in these shorter buttons.
 - Apply works again on 0.4.0.0: `F_GetAmountFromInventory` gained a `useLocalCache` input (the trainer passes false and keeps reading `runtimeInventory`), and the game's new cached inventory map is rebuilt with `F_RefreshInventoryCache` after a write so menus show the new value. Older games keep the previous call.
 - Resources follow game 0.4.0.0: add quest tokens, tickets, fishcoins and jingle bells (the currencies the game's own stats page reads); remove the four Halloween currencies, whose event ended (those cosmetics now cost gold, and leftover candles were converted to souls).
+- Jokers follow game 0.4.0.0: all 188 rows refreshed from the game (12 existing jokers changed values, slots, limits or texts) and five new hero jokers added with rules: Luck, Lucky Seven, Raised Stakes, Cheat Engine and Extra Chance.
+- Remove the "Unlimited total budget" setting: game 0.4.0.0 dropped the total upgrade budget (upgrades are available from level 1).
 
 Standalone candidate: 49/49 Wasmoon test files passed (new: trainer_game_0400_ui_test). Live game 0.4.0.0 with the Nexus 1183 framework and updated signatures: the panel opens, tabs, rows, pages and Apply respond to clicks, and Apply on gold reported a verified change and a save request in the saloon. Disk durability after a restart and the level entries were not separately checked.
 

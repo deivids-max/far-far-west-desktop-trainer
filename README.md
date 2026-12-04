@@ -8,7 +8,7 @@ F2 opens the trainer. F4 opens Chinese/English Joker search. Edit local permanen
 
 Before installation or progress edits, fully exit the game and privately back up `%LOCALAPPDATA%\FarFarWest\Saved\SaveGames` through File Explorer. Keep a separate backup of the mod's Data folder. The full guide includes a same-value Apply check and separate steps for startup crashes and unavailable writes.
 
-Features: gold/souls/blueprints/Halloween resources; character, weapon and magic-school levels; native-menu total-point budget unlocking; ground or direct Joker mode in Settings, activated by F3 in missions.
+Features: gold, souls, blueprints, quest tokens, tickets, fishcoins and jingle bells; character, weapon and magic-school levels; 188 Jokers including the game 0.4.0.0 Luck jokers; ground or direct Joker mode in Settings, activated by F3 in missions.
 
 If the target input cannot be read, Apply is cancelled and the panel shows the reason. Apply errors identify the failed stage so you can follow the troubleshooting steps in the installation guide. Permanent progress changes require your local character and save to be ready in the saloon.
 
