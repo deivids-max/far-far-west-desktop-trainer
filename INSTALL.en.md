@@ -1,12 +1,14 @@
-# Trainer installation, use and recovery — 0.4.0-beta.7
+# Trainer installation, use and recovery — 0.5.0
 
 ## Required downloads
 
 1. **Framework:** [UE4SS for FarFarWest — Nexus mod 2](https://www.nexusmods.com/farfarwest/mods/2?tab=files), by anro / AnroG772. Select the player Main File **UE4SS-FarFarWest**, version **3.0.1.1183 / Frostburn**, file 242 (archive named UE4SS-FarFarWest-v3.0.1-1183-frostburn.zip). Do not select the zDEV developer package. Check the current page if the game or framework has since updated.
 
-2. **Content mod:** download **FFWTrainer-0.4.0-beta.7.zip** from the Trainer release files. The source ZIP is for development and is not the install package.
+2. **Hotfix for game 0.4.0.0:** [UE4SS fix for the 3 December update — Nexus mod 133](https://www.nexusmods.com/farfarwest/mods/133). Copy its signature files into `ue4ss/UE4SS_Signatures`, then in `ue4ss/UE4SS-settings.ini` set `HookProcessInternal = 0` and keep `HookProcessLocalScriptFunction = 1`, as its readme says. Without it no UE4SS mod starts on 0.4.0.0.
 
-Install the complete Nexus player package, including its game-specific signatures and configuration. [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) is the upstream source project.
+3. **Content mod:** download **FFWTrainer-0.5.0.zip** from the Files tab of the Trainer's Nexus page. The source ZIP is for development and is not the install package.
+
+Install the complete Nexus player package, including its game-specific signatures and configuration, then the hotfix. [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) is the upstream source project.
 
 ## Back up your game save before installing or changing progress
 
@@ -36,7 +38,7 @@ The framework ZIP starts with dwmapi.dll and ue4ss; extract these into **Win64**
 
 1. Fully exit the game and make the backups above. Extract downloads into separate temporary folders first.
 
-2. Install the complete Nexus player framework into the executable folder. Keep its settings, mod list and all included signatures together. Do not overlay generic framework files or old custom signatures.
+2. Install the complete Nexus player framework into the executable folder. Keep its settings, mod list and all included signatures together. Do not overlay generic framework files or old custom signatures; then apply the mod 133 hotfix.
 
 3. Start the game to confirm this complete framework reaches the title screen, then fully exit. Check a newly updated ue4ss/UE4SS.log if it fails. Do not install only the DLL without the package's signatures.
 

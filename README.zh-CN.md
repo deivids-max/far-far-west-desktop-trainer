@@ -1,8 +1,10 @@
-# Far Far West — 游戏内修改器（0.4.0-beta.7）
+# Far Far West — 游戏内修改器（0.5.0）
 
-[English](README.md) · [下载 beta.7](https://github.com/ohhhhhhhhha/far-far-west-desktop-trainer/releases/tag/v0.4.0-beta.7) · [完整安装指南](INSTALL.zh-CN.md)
+[English](README.md) · 在 Nexus 页面的 Files 标签下载 0.5.0 · [完整安装指南](INSTALL.zh-CN.md)
 
-玩家优先安装 [Nexus 游戏专用框架（mod 2）](https://www.nexusmods.com/farfarwest/mods/2?tab=files)。选择 UE4SS-FarFarWest 3.0.1.1183 Frostburn 玩家主文件（文件 242）。它自带游戏签名与配置，本内容包不覆盖这些框架文件。[UE4SS GitHub](https://github.com/UE4SS-RE/RE-UE4SS)保留为上游来源。
+本版本在 Tranquilly0122 原修改器（Nexus mod 116）基础上适配游戏 0.4.0.0，沿用其 MIT 许可。
+
+玩家优先安装 [Nexus 游戏专用框架（mod 2）](https://www.nexusmods.com/farfarwest/mods/2?tab=files)。选择 UE4SS-FarFarWest 3.0.1.1183 Frostburn 玩家主文件（文件 242）。游戏 0.4.0.0（12 月 3 日更新）还需要 [UE4SS 热修复（Nexus mod 133）](https://www.nexusmods.com/farfarwest/mods/133)：按其说明复制签名文件，并设置 `HookProcessInternal = 0`。本内容包不覆盖框架文件。[UE4SS GitHub](https://github.com/UE4SS-RE/RE-UE4SS)保留为上游来源。
 
 F2 打开修改器，F4 中英搜索奇术卡。永久进度在酒馆修改：选中项目、输入目标总量数字、按应用/F1 一次，阅读提示并在正常保存、重新加载后确认保留。完整指南覆盖具体目录、首次安装、旧版迁移、启用、键位、应用保存和回滚。
 

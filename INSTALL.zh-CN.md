@@ -1,12 +1,14 @@
-# 修改器安装、应用与回滚指南 — 0.4.0-beta.7
+# 修改器安装、应用与回滚指南 — 0.5.0
 
 ## 下载正确的两个包
 
 1. **框架：**优先使用 [Nexus 游戏专用 UE4SS（mod 2）](https://www.nexusmods.com/farfarwest/mods/2?tab=files)，作者 anro / AnroG772。选择玩家主文件 **UE4SS-FarFarWest**，当前核对版本为 **3.0.1.1183 / Frostburn**、文件 242，说明中的包名为 UE4SS-FarFarWest-v3.0.1-1183-frostburn.zip。不要选 zDEV 开发包；游戏更新后应重新核对页面说明。
 
-2. **内容 Mod：**从修改器发布文件下载 **FFWTrainer-0.4.0-beta.7.zip**。source 源码 ZIP 用于开发，不是安装包。
+2. **游戏 0.4.0.0 热修复：**[12 月 3 日更新的 UE4SS 修复（Nexus mod 133）](https://www.nexusmods.com/farfarwest/mods/133)。把其中的签名文件复制到 `ue4ss/UE4SS_Signatures`，再在 `ue4ss/UE4SS-settings.ini` 中设置 `HookProcessInternal = 0`，并保持 `HookProcessLocalScriptFunction = 1`（见其说明）。没有它，0.4.0.0 上任何 UE4SS Mod 都无法启动。
 
-请完整安装 Nexus 玩家包及其配套的游戏签名与配置。[UE4SS GitHub 项目](https://github.com/UE4SS-RE/RE-UE4SS)是框架的上游源码项目。
+3. **内容 Mod：**从修改器发布文件下载 **FFWTrainer-0.5.0.zip**（Nexus 页面的 Files 标签）。source 源码 ZIP 用于开发，不是安装包。
+
+请完整安装 Nexus 玩家包及其配套的游戏签名与配置，然后安装热修复。[UE4SS GitHub 项目](https://github.com/UE4SS-RE/RE-UE4SS)是框架的上游源码项目。
 
 ## 安装或修改进度前，备份游戏存档
 
@@ -36,7 +38,7 @@ Steam → Far Far West → 管理 → 浏览本地文件，打开**游戏根目�
 
 1. 完全退出游戏并按上文备份，把两个下载包分别解压到临时目录。
 
-2. 将完整 Nexus 玩家框架放进游戏程序目录，保留它配套的设置、Mod 列表和全部签名；不要再用通用框架文件或旧签名覆盖。
+2. 将完整 Nexus 玩家框架放进游戏程序目录，保留它配套的设置、Mod 列表和全部签名；不要再用通用框架文件或旧签名覆盖；然后安装 mod 133 热修复。
 
 3. 先确认这套完整框架可以进入标题画面，再完全退出。失败时检查新生成或更新的 ue4ss/UE4SS.log；不要只装 DLL 而遗漏框架签名。
 

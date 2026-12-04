@@ -190,5 +190,5 @@ for _,entry in ipairs({{'F5',-1},{'F6',1}}) do bind(entry[1],function()
 end) end
 bind('F7',S.hide);bind('F8',S.hide)
 updateTimer=LoopInGameThreadWithDelay(250,function() if S.enabled then protected(S.update) end end)
-log('in-game trainer 0.4.0-beta.7 loaded: F2 toolkit, F4 joker search, F1 apply, F3 spawn. Desktop commands are disabled.')
+log('in-game trainer 0.5.0 loaded: F2 toolkit, F4 joker search, F1 apply, F3 spawn. Desktop commands are disabled.')
 return S

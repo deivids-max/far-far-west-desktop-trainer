@@ -1,8 +1,8 @@
 {
-  "version": "0.4.0-beta.7",
+  "version": "0.5.0",
   "channel": "beta",
   "game": "Far Far West",
-  "dataBaseline": "0.3.0.7",
+  "dataBaseline": "0.4.0.0",
   "languages": [
     "zh-CN",
     "en"
@@ -11,12 +11,13 @@
   "ue4ssBuild": "1183",
   "ue4ssSourceCommit": "cdbc0b66cb2bb5b4a3d2f69b6e61a8460961e54c",
   "ue4ssDllSha256": "c273e7228687b647226fd63d7ca65888d313ece6be18996ec1320d00a5efe1f8",
-  "runtimeValidation": "2026-11-04 source-tree audit: 120 native Lua test files and two Wasmoon fixture tests passed across three mods. Standalone regression checks cover apply selection, preview caching, level-one ownership, settings recovery and package mapping. Native UObject/save calls are simulated; no new live gameplay, FPS or native disk-durability validation. Standalone candidate: 46/46 native Lua test files and 48/48 Wasmoon test files passed, including both fixture tests.",
+  "runtimeValidation": "2026-12-05: 48/48 Wasmoon test files. Live game 0.4.0.0 with Nexus mod 2 (1183) and the mod 133 hotfix: panel, clicks, Apply on gold, Joker search, F3 spawning and Settings checked by hand. Disk durability after a restart and level entries not separately checked.",
   "framework": "UE4SS",
   "installation": "manual-copy",
   "id": "FFWTrainer",
   "ue4ssVersion": "3.0.1.1183 Frostburn",
   "ue4ssDownloadUrl": "https://www.nexusmods.com/farfarwest/mods/2?tab=files",
   "ue4ssArchiveSha256": "87c1d83576e43324c2310f8a7fd3961d71dcab07d75f4b1fbf3bb0c2c226b375",
-  "nexusFrameworkFileId": 242
+  "nexusFrameworkFileId": 242,
+  "ue4ssHotfixUrl": "https://www.nexusmods.com/farfarwest/mods/133"
 }

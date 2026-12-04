@@ -1,6 +1,6 @@
 # Changelog / 更新记录
 
-## Unreleased
+## 0.5.0 — 2026-12-05
 
 - Game 0.4.0.0 (3 December update) removed `UI_Joker_Informations`; the panel host now falls back to another plain UserWidget (`UI_Spell_Separator`, then `UI_Cursor_Aim`).
 - Mouse controls keep the game template's own `Button_Tab`, which the game wires to `F_ChildClick`. On 0.4.0.0, `OnClicked:Add` on a Lua-created Button returns without error but never fires. A release only counts over the button.
@@ -11,9 +11,9 @@
 - Remove the "Unlimited total budget" setting: game 0.4.0.0 dropped the total upgrade budget (upgrades are available from level 1).
 - Chance jokers follow game 0.4.0.0: the 23 jokers the game rolls through Luck say their chance is before Luck (Cheat Engine re-rolls a miss); the old per-weapon luck multiplier is gone. Mind Shot is no longer a chance (every weak-spot hit explodes), Hoarder uses its new 20/40/50/55% curve, and Cold Blooded's shield cost falls with copies (3/2/1).
 
-Standalone candidate: 49/49 Wasmoon test files passed (new: trainer_game_0400_ui_test). Live game 0.4.0.0 with the Nexus 1183 framework and updated signatures: the panel opens, tabs, rows, pages and Apply respond to clicks, and Apply on gold reported a verified change and a save request in the saloon. Disk durability after a restart and the level entries were not separately checked.
+Standalone candidate: 48/48 Wasmoon test files passed. Live game 0.4.0.0 with Nexus mod 2 (UE4SS 1183) and the mod 133 hotfix: the panel opens, tabs, rows, pages and Apply respond to clicks; Apply on gold reported a verified change and a save request in the saloon; the new jokers show in Joker search with their details; F3 spawned a new joker; Settings shows only the Joker mode. The Luck line on chance jokers was checked by tests only. Disk durability after a restart and the level entries were not separately checked.
 
-适配游戏 0.4.0.0：面板宿主在 UI_Joker_Informations 缺失时回退；鼠标按钮改用游戏模板自带的 Button_Tab（Lua 添加的 OnClicked 委托在此版本不触发）；按钮文字改为在按钮上方绘制；进度读取适配新增的 useLocalCache 参数，写入后刷新游戏的库存缓存；新增任务代币、票券、鱼币、圣诞铃铛，移除已结束的万圣节货币。
+适配游戏 0.4.0.0：面板宿主在 UI_Joker_Informations 缺失时回退；鼠标按钮改用游戏模板自带的 Button_Tab（Lua 添加的 OnClicked 委托在此版本不触发）；按钮文字改为在按钮上方绘制；进度读取适配新增的 useLocalCache 参数，写入后刷新游戏的库存缓存；新增任务代币、票券、鱼币、圣诞铃铛，移除已结束的万圣节货币；按游戏数据刷新全部 188 张奇术卡并新增 5 张幸运类奇术卡；概率类奇术卡注明为幸运加成前的概率，意念射击改为每次弱点命中必爆炸，囤积者与冷血按新曲线计算；移除已失效的“总点数解限”设置。
 
 ## 0.4.0-beta.7 — 2026-11-04
 
