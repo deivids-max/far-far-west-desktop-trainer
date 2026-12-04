@@ -5,6 +5,7 @@
 - Game 0.4.0.0 (3 December update) removed `UI_Joker_Informations`; the panel host now falls back to another plain UserWidget (`UI_Spell_Separator`, then `UI_Cursor_Aim`).
 - Mouse controls keep the game template's own `Button_Tab`, which the game wires to `F_ChildClick`. On 0.4.0.0, `OnClicked:Add` on a Lua-created Button returns without error but never fires. A release only counts over the button.
 - Button captions are drawn as text above the template button; its own caption row is clipped in these shorter buttons.
+- Roomier menu: taller buttons with space above and below their captions (captions centred on the visible brush stroke), and a panel up to 780 px tall.
 - Apply works again on 0.4.0.0: `F_GetAmountFromInventory` gained a `useLocalCache` input (the trainer passes false and keeps reading `runtimeInventory`), and the game's new cached inventory map is rebuilt with `F_RefreshInventoryCache` after a write so menus show the new value. Older games keep the previous call.
 - Resources follow game 0.4.0.0: add quest tokens, tickets, fishcoins and jingle bells (the currencies the game's own stats page reads); remove the four Halloween currencies, whose event ended (those cosmetics now cost gold, and leftover candles were converted to souls).
 - Jokers follow game 0.4.0.0: all 188 rows refreshed from the game (12 existing jokers changed values, slots, limits or texts) and five new hero jokers added with rules: Luck, Lucky Seven, Raised Stakes, Cheat Engine and Extra Chance.
