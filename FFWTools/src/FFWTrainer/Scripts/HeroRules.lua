@@ -101,13 +101,14 @@ return function(R)
         return {healthThreshold=metric('触发生命比例上限',.301,'chance'),
             applyElectric=conditional('此次命中附加电击',n>0,'boolean',active,'生命比例 ≤ 30.1%','当前生命比例',false)}
     end,switchCap,'verified','向命中对象添加 UO_Buff_Elec；本卡不会按份数提高该电击的强度。')
-    register('jokerColdBlooded','hero','符合条件的近战命中固定消耗 3 护盾并施加冰冻',impact..' @18555–18783,19461–20865',function(n,i)
+    register('jokerColdBlooded','hero','符合条件的近战命中按曲线消耗护盾（1／2／3 份：3／2／1）并施加冰冻',impact..' @18555–18783,19461–20865',function(n,i)
+        local cost=n>0 and Effects.curve('C_Joker_ColdBlooded',n) or 0
         local active
-        if n==0 or i.coldBloodedEligible==false or (i.shield~=nil and i.shield<3) then active=false
+        if n==0 or i.coldBloodedEligible==false or (i.shield~=nil and i.shield<cost) then active=false
         elseif i.coldBloodedEligible==true and i.shield~=nil then active=true end
-        return {requiredShield=metric('触发至少需要护盾',3,'points'),
-            shieldCost=conditional('下一次符合条件命中的护盾消耗',n>0 and 3 or 0,'points',active,'合格目标且护盾 ≥ 3','目标资格与护盾'),
-            applyFreeze=conditional('此次命中施加冰冻',n>0,'boolean',active,'合格目标且护盾 ≥ 3','目标资格与护盾',false)}
+        return {requiredShield=metric('触发至少需要护盾',cost,'points'),
+            shieldCost=conditional('下一次符合条件命中的护盾消耗',cost,'points',active,'合格目标且护盾足够','目标资格与护盾'),
+            applyFreeze=conditional('此次命中施加冰冻',n>0,'boolean',active,'合格目标且护盾足够','目标资格与护盾',false)}
     end,switchCap,'verified','目标必须是尚未冰冻、能承受本次伤害后存活的普通敌人；排除首领、精英、cactusSpell。持用物品必须有 meleeWeapon 标签且 itemName 与伤害物品一致。')
     register('jokerTinMan','hero','超出生命上限的有效治疗按 1:1 转护盾，单次原始申请仅补到 15',
         'BP_PlayerState.ExecuteUbergraph @28656–29143; F_CalculateTinManHeal @0–629; AC_PlayerState_Shield.ExecuteUbergraph @3030–3270',function(n,i)

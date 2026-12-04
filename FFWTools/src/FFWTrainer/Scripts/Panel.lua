@@ -193,6 +193,11 @@ function P.description(id,s,item,kind,original)
                     details[#details+1]=L.choose('反伤＝减伤后伤害＋附加值','Retaliation = post-mitigation damage + bonus')
                     details[#details+1]=L.choose('敌人造成生命伤害时触发','Triggers when an enemy damages your health')
                 end
+                -- Game 0.4.0.0 multiplies these chances by Luck and lets Cheat Engine re-roll a miss.
+                local rule=Effects.rule(c.id)
+                if rule and rule.luckRolled then
+                    details[#details+1]=L.choose('概率为幸运加成前；作弊引擎可重掷失败','Chance before Luck; Cheat Engine re-rolls a miss')
+                end
                 if #groups>1 or (missingSelection and #missingSelection>0) then lines[#lines+1]=label..'：' end
                 local elementCount=p.current.metrics.equippedSameElementSpells
                 if elementCount then lines[#lines+1]=elementCount.label..'：'..Effects.formatMetric(elementCount) end

@@ -7,8 +7,9 @@ local function v(id,n,i,k)
  local p=E.preview(id,{[id]=n},i or {},0); assert(p.current.metrics[k],id..' must calculate '..k); return p.current.metrics[k].value
 end
 -- Hoarder uses diminishing odds, not independent 15% rolls or a linear 30%.
-near(v('jokerHoarder',2,{},'extraCardChance'),.2608695652173913)
-near(v('jokerHoarder',1,{},'extraCardChance'),.15)
+near(v('jokerHoarder',2,{},'extraCardChance'),.4) -- game 0.4.0.0 curve C_Joker_Hoarder
+near(v('jokerHoarder',1,{},'extraCardChance'),.2)
+near(v('jokerHoarder',6,{},'extraCardChance'),.55)
 -- The actual cooldown transformation is rounded 0.3^weight, not 1 - weight.
 near(E.spellCooldown({jokerApprentice=1},{}).value,.89)
 near(E.spellCooldown({jokerWestWizard=1},{}).value,.70)

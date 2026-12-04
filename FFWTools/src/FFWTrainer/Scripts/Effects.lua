@@ -315,16 +315,16 @@ register('jokerVampire','item','同卡吸血比相加；过量伤害不增加本
 end,nil,'verified','治疗计算使用 min(本次计算伤害, 目标当前生命)；最终治疗仍受生命上限和治疗修正影响。')
 local impactChances={jokerPigshot=4385,jokerExplosiveRounds=2557,jokerExplosiveRoundsAcid=3014,
     jokerExplosiveRoundsElec=3471,jokerExplosiveRoundsFrost=3928,jokerPartyShot=4992,
-    jokerBellShot=5543,jokerChickshot=6446,jokerPickPick=6908,jokerHeadshotRefund=11064,jokerMindShot=1462}
+    jokerBellShot=5543,jokerChickshot=6446,jokerPickPick=6908,jokerHeadshotRefund=11064}
 for id,offset in pairs(impactChances) do
-    register(id,'item','同卡权重相加，再乘武器传入的 LuckMultiplier；一次判定',
+    register(id,'item','同卡概率相加；每次符合条件的命中一次判定',
         'FL_Items.F_TriggerImpactJokers @'..offset,function(n,i,c)
-        local weight=n*c.value
-        return {baseChance=metric('LuckMultiplier = 1 时的单次概率',clamp(weight,0,1),'chance'),
-            effectiveChance=metric('当前武器单次有效概率',n==0 and 0 or (i.luckMultiplier and clamp(weight*i.luckMultiplier,0,1)),
-                'chance','满足原文的命中／弱点条件',nil,'当前攻击的 LuckMultiplier')}
+        return {baseChance=metric('单次触发概率',clamp(n*c.value,0,1),'chance','满足原文的命中／弱点条件')}
     end,'有效概率最多 100%')
 end
+register('jokerMindShot','item','仅检测是否持有；额外份数不增强','FL_Items.F_TriggerImpactJokers (0.4.0.0) @944–1306',function(n)
+    return {explodeOnWeakspot=metric('每次弱点命中造成爆炸',n>0,'boolean')}
+end,'游戏 0.4.0.0 起不再是概率：每次弱点命中都会爆炸','verified',nil)
 register('jokerRelentless','hero','同卡加值相加；与其他伤害卡相乘',impact..' @14877–15215',function(n,i,c)
     local h=health(i); local active; if h~=nil then active=h<=.301 end
     return {damageBonus=conditional('本卡伤害加成',n*c.value,'percent',active,'生命比例 ≤ 30.1%（蓝图阈值）','当前生命比例')}
@@ -386,9 +386,9 @@ register('jokerGoliath','hero','生命倍率加值相加；体型只增加最多
     return {healthMultiplierDelta=metric('生命倍率加值',n*.25,'percent'),sizeDelta=metric('体型系数加值',clamp(n*.3,0,.3),'number')}
 end,'本卡体型加值最多 0.3；生命组合最终最大生命限制为 1–999')
 
-register('jokerHoarder','hero','概率使用递减收益公式：1 − 1 / (1 + 0.15/0.85 × 份数)','BP_Pickable_Joker.F_Hoarder @0–377',function(n)
-    return {extraCardChance=metric('拾取时额外卡片概率',1-1/(1+(.15/.85)*n),'chance')}
-end,'概率随份数趋近 100%，有限份数不达到 100%')
+register('jokerHoarder','hero','概率查曲线 C_Joker_Hoarder','BP_Pickable_Joker (0.4.0.0) @0–377',function(n)
+    return {extraCardChance=metric('拾取时额外卡片概率',n>0 and Effects.curve('C_Joker_Hoarder',n) or 0,'chance')}
+end,'1／2／3／4 份为 20%／40%／50%／55%；4 份起封顶 55%')
 local spellSource='AC_PlayerItems.F_SpellCooldownTweak'
 local spellWeights={jokerUpgradeSpellCooldownReduction=.02,jokerApprentice=.1,jokerSpellRoulette=.2,jokerWestWizard=.3,jokerGiant=.1}
 local mastery={Acid='jokerCdrAcid',Fire='jokerCdrFire',Elec='jokerCdrElec',Voodoo='jokerCdrVoodoo',Cactus='jokerCdrCactus',Frost='jokerCdrFrost'}
@@ -765,6 +765,7 @@ function Effects.preview(id,counts,inputs,increment)
         '当前：'..current.text,'选取后：'..after.text}
     if not rule then lines[6]='效果上限：待核实' end
     if rule and rule.note then lines[#lines+1]=rule.note end
+    if rule and rule.luckRolled then lines[#lines+1]=Effects.luckLine end
     return {card=card,currentCount=n,afterCount=n+increment,current=current,after=after,lines=lines,
         status=rule and rule.status or 'unresolved',scope=rule and rule.scope or card.scope,
         equipLimit=card.maxAvailable,effectCap=rule and rule.cap,stacking=rule and rule.stacking,
@@ -858,4 +859,16 @@ for id in pairs(spellRules) do
     if rules[id] then rules[id].inlineStacking='冷却效果可叠加；各法术实际值见上' end
 end
 rules.jokerspellroulette.inlineStacking='冷却可叠加；随机更换的频率不变'
+-- Game 0.4.0.0 rolls these chances through BPFL_FunctionLibrary.F_JokerRandomBoolWithWeight:
+-- chance × Luck (F_GetJokerLuckPercentage), capped at 100%, and Cheat Engine re-rolls a miss.
+-- Checked call by call: FL_Items.F_TriggerImpactJokers, BP_PlayerState.F_TriggerOnKillTweaks,
+-- BP_PlayerBullet, BP_Item, BP_Item_Minigun, UI_JokerCoinFlip, BP_Pickable_Joker, BP_Chest_Loot.
+Effects.luckLine='幸运前：游戏会把此概率乘以你的幸运（最多 100%），持有作弊引擎时失败可重掷一次。'
+Effects.luckRolled={'jokerLuckyStrike','jokerExplosiveRounds','jokerExplosiveRoundsAcid','jokerExplosiveRoundsElec',
+    'jokerExplosiveRoundsFrost','jokerPigshot','jokerPartyShot','jokerBellShot','jokerChickshot','jokerPickPick',
+    'jokerHeadshotRefund','jokerShroomGrave','jokerGoldTooth','jokerAmmoSupply','jokerCactusDay','jokerAntiGravityFalls',
+    'jokerPreciousRush','jokerRicochet','jokerCamper','jokerElementalSpin','jokerCoinFlip','jokerHoarder','jokerStonks'}
+for _,id in ipairs(Effects.luckRolled) do
+    local rule=assert(rules[id:lower()],'missing rule '..id);rule.luckRolled=true
+end
 return Effects

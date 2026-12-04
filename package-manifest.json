@@ -225,6 +225,7 @@
     "package.mjs",
     "release.json",
     "verify-nexus-install.mjs",
-    "verify.mjs"
+    "verify.mjs",
+    "FFWTools/tests/joker_luck_lines_test.lua"
   ]
 }

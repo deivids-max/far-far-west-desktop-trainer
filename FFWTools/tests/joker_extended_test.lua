@@ -68,12 +68,10 @@ local cases={
  {'jokerGoliath',2,'sizeDelta',.3},
 }
 for _,c in ipairs(cases) do near(value(c[1],c[2],{},c[3]),c[4],c[1]..'/'..c[3]) end
--- Impact weights depend on the weapon's LuckMultiplier; missing it is not assumed to be 1.
-near(value('jokerPigshot',3,{luckMultiplier=.5},'effectiveChance'),.075)
-near(value('jokerExplosiveRounds',3,{luckMultiplier=2},'effectiveChance'),.3)
-near(value('jokerHeadshotRefund',3,{luckMultiplier=2},'effectiveChance'),1)
-eq(value('jokerBellShot',2,{},'effectiveChance'),nil)
+-- Game 0.4.0.0: impact chances are shown before Luck; no per-weapon multiplier remains.
+near(value('jokerPigshot',3,{},'baseChance'),.15)
 near(value('jokerBellShot',2,{},'baseChance'),.1)
+eq(value('jokerMindShot',1,{},'explodeOnWeakspot'),true)
 -- Actual low-health code uses two different boundaries; preserve them.
 near(value('jokerRelentless',2,{healthRatio=.301},'damageBonus'),.6)
 near(value('jokerRelentless',2,{healthRatio=.302},'damageBonus'),0)

@@ -985,5 +985,15 @@ return {
     ["拾取与流浪商人多 1 个选项的概率"] = "Chance of 1 extra option at pickups and the Wandering Trader",
     ["概率最多 100%（5 份）；无论份数只多 1 个选项"] = "Chance capped at 100% (5 copies); never more than 1 extra option",
     ["拾取奇术卡多 1 个选项（通常 2 → 3）；流浪商人：3 → 4 个选项。普通随机判定，不受幸运和失败重掷影响；玩家自己丢下的奇术卡再拾取时不判定。"] = "Joker pickups gain 1 option (usually 2 → 3); Wandering Trader: 3 → 4 options. A plain random roll, unaffected by Luck or the failed-roll re-roll; picking up a joker a player dropped does not roll.",
+    -- Game 0.4.0.0 chance housekeeping.
+    ["同卡概率相加；每次符合条件的命中一次判定"] = "Chances from copies add; one roll per qualifying hit",
+    ["单次触发概率"] = "Chance per roll",
+    ["每次弱点命中造成爆炸"] = "Every weak-spot hit explodes",
+    ["游戏 0.4.0.0 起不再是概率：每次弱点命中都会爆炸"] = "Since game 0.4.0.0 this is no longer a chance: every weak-spot hit explodes",
+    ["概率查曲线 C_Joker_Hoarder"] = "Chance from the C_Joker_Hoarder curve",
+    ["1／2／3／4 份为 20%／40%／50%／55%；4 份起封顶 55%"] = "20% / 40% / 50% / 55% at 1 / 2 / 3 / 4 copies; capped at 55% from 4 copies",
+    ["幸运前：游戏会把此概率乘以你的幸运（最多 100%），持有作弊引擎时失败可重掷一次。"] = "Before Luck: the game multiplies this chance by your Luck (up to 100%), and Cheat Engine re-rolls a miss once.",
+    ["符合条件的近战命中按曲线消耗护盾（1／2／3 份：3／2／1）并施加冰冻"] = "Qualifying melee hits cost shield by curve (1 / 2 / 3 copies: 3 / 2 / 1) and freeze",
+    ["合格目标且护盾足够"] = "Eligible target and enough shield",
 }
 
