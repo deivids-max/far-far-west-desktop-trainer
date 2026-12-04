@@ -76,7 +76,7 @@ near(val(p,'after','swapDelayMultiplier'),1/1.8)
 p = Effects.preview('jokerDoesNotExist',{jokerDoesNotExist=1},{})
 eq(p.status,'unresolved')
 eq(next(p.current.metrics),nil)
-eq(#Cards.all(),183)
+eq(#Cards.all(),188) -- game 0.4.0.0: +5 jokers (Luck, Lucky Seven, Raised Stakes, Cheat Engine, Extra Chance)
 for _,card in ipairs(Cards.all()) do
     local rule=Effects.rule(card.id)
     eq(rule~=nil and (rule.status=='verified' or rule.status=='disabled'),true,card.id..' coverage')

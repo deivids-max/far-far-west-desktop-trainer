@@ -30,7 +30,7 @@ near(v('jokerCastAway',5,{},'secondsReduced'),10)
 near(v('jokerBattleMage',3,{spellRemaining=50},'remainingAfterKill'),49.25)
 -- Kill probabilities and healing consume cumulative values directly.
 for _,c in ipairs({{'jokerShroomGrave',.3},{'jokerGoldTooth',.3},{'jokerAmmoSupply',.15},
- {'jokerCactusDay',.15},{'jokerAntiGravityFalls',.06},{'jokerPreciousRush',.3}}) do
+ {'jokerCactusDay',.15},{'jokerAntiGravityFalls',.15},{'jokerPreciousRush',.3}}) do
  near(v(c[1],3,{},'killChance'),c[2],c[1])
 end
 near(v('jokerLifePact',2,{},'healPerKill'),4)

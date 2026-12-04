@@ -58,7 +58,7 @@ local cases={
  {'jokerRicochet',3,'ricochets',3},
  {'jokerScrubBullet',3,'elementRemovalDamage',30},
  {'jokerUpgradeLifesteal',2,'lifesteal',.02},
- {'jokerVampire',2,'lifesteal',.08},
+ {'jokerVampire',2,'lifesteal',.06}, -- game 0.4.0.0: 3% per copy (was 4%)
  {'jokerGlassCannon',2,'damageBonus',.8},
  {'jokerGlassCannon',2,'healthMultiplierDelta',-.5},
  {'jokerLifePact',2,'healthMultiplierDelta',-.6},

@@ -775,6 +775,80 @@ end
 function Effects.rule(id)
     local card=Cards.get(id); return card and rules[card.id:lower()] or nil
 end
+-- Game 0.4.0.0: five new hero jokers (Luck and its modifiers).
+-- Paste into Effects.lua after `linear` is defined (it uses the file's locals
+-- Cards, count, clamp, metric, health, register). Offsets are decimal, as in the
+-- rest of the file; evidence is static bytecode of 0.4.0.0
+-- (decompiled Blueprint bytecode of FarFarWest/Content).
+--
+-- Luck (BPFL_FunctionLibrary.F_GetJokerLuckPercentage @0–827):
+--   L = 1 + V(jokerUpgradeLuck) + V(jokerLuckySeven)
+--         + (RaisedStakes held ? Curve(C_Joker_RaisedStakes, V(jokerRaisedStakes)) × (1 − heal/maxHeal) : 0)
+--   V(id) = copies × row value (F_GetJokerEffects @2241–2333; copies = permanent upgrades
+--   + run jokers + equipped loadout jokers on itemHero). No local player state → L = 1 (@800).
+-- Consumers: F_JokerRandomBoolWithWeight @11–98 (chance × L, clamped 0–1),
+--   F_RarityWeightsWithJokerLuck @46–179 (rarer thresholds widened by L),
+--   BP_WishingWell (0.6 × L), BP_GameState.F_LocalJokerDrop_Multicast (drop chance × L).
+
+-- C_Joker_RaisedStakes (Spells/Jokers/JokerCurve, linear, ends held): 1→0.3, 2→0.6, 3→0.9;
+-- added to Cards.curves.
+
+local luckSource='BPFL_FunctionLibrary.F_GetJokerLuckPercentage'
+local rollSource='BPFL_FunctionLibrary.F_JokerRandomBoolWithWeight'
+local luckNote='幸运倍率乘入所有奇术卡概率判定（F_JokerRandomBoolWithWeight，结果限制在 0–100%）、敌人掉落奇术卡概率、许愿井好结果概率（0.6 × 幸运），并提高流浪商人和敌人掉落奇术卡的稀有度；不影响大厅赌博机、拾取额外选项判定和钓鱼。'
+
+-- Combined Luck multiplier, as F_GetJokerLuckPercentage computes it at the moment of a roll.
+function Effects.luck(counts,i)
+    i=i or {}
+    local function unknown(why) return metric('组合幸运倍率',nil,'multiplier',nil,nil,why) end
+    if type(counts)~='table' then return unknown('完整角色卡片集合') end
+    local function value(id) local c=Cards.get(id); return c and count(counts,id)*c.value or 0 end
+    local luck=1+value('jokerUpgradeLuck')+value('jokerLuckySeven')
+    local stakes=value('jokerRaisedStakes')
+    if stakes>0 then
+        local h=health(i)
+        if h==nil then return unknown('当前生命与生命上限') end
+        luck=luck+Effects.curve('C_Joker_RaisedStakes',stakes)*clamp(1-h,0,1)
+    end
+    return metric('组合幸运倍率',luck,'multiplier')
+end
+
+register('jokerUpgradeLuck','hero','同卡数值相加；与其他幸运来源相加',luckSource..' @374–450, @613–768',function(n,i,c)
+    local m={luckBonus=metric('本卡幸运加成',n*c.value,'percent')}
+    if type(i.heroCounts)=='table' then m.combinedLuck=Effects.luck(i.heroCounts,i) end
+    return m
+end,nil,'verified','属性升级（每级 +3%，大厅最多 5 级）。'..luckNote)
+
+register('jokerLuckySeven','hero','同卡数值相加；与其他幸运来源相加',luckSource..' @248, @613–768',function(n,i,c)
+    local m={luckBonus=metric('本卡幸运加成',n*c.value,'percent')}
+    if type(i.heroCounts)=='table' then m.combinedLuck=Effects.luck(i.heroCounts,i) end
+    return m
+end,nil,'verified',luckNote)
+
+register('jokerRaisedStakes','hero','份数代入曲线（1→30%、2→60%、3→90%），再乘已损失生命比例',
+    luckSource..' @172, @324 (F_JokerDiminushingReturn, C_Joker_RaisedStakes), @496–768',function(n,i,c)
+    local top=n>0 and Effects.curve('C_Joker_RaisedStakes',n*c.value) or 0
+    local h=health(i); local now
+    if n==0 then now=0 elseif h~=nil then now=top*clamp(1-h,0,1) end
+    local m={maxLuckBonus=metric('生命为 0 时的幸运加成',top,'percent'),
+        luckBonus=metric('当前生命下的幸运加成',now,'percent','生命越低加成越高（线性）',nil,'当前生命与生命上限')}
+    if type(i.heroCounts)=='table' then m.combinedLuck=Effects.luck(i.heroCounts,i) end
+    return m
+end,'满血时为 0；3 份起曲线不再增长，生命接近 0 时最多 +90%','verified',
+    '每次判定时按当前生命（不含护盾）重新计算。'..luckNote)
+
+register('jokerCheatEngine','hero','仅检测是否持有；额外份数不增强',rollSource..' @268–550',function(n)
+    return {rerollOnFail=metric('奇术卡概率判定失败后重掷一次',n>0,'boolean'),
+        exampleChance=metric('示例：单次概率 10% 时的实际成功率',n>0 and .19 or .1,'chance')}
+end,'每次判定最多重掷 1 次；实际成功率 = 1 − (1 − p)²，p 为已乘幸运的单次概率','verified',
+    '只作用于 F_JokerRandomBoolWithWeight 的奇术卡概率（如幸运一击、爆炸命中、击杀触发类、蹲守老手、硬币赌局、财富好运、囤积者）；不重掷掉落、稀有度、许愿井和拾取额外选项判定。')
+
+register('jokerExtraChance','hero','同卡概率相加；每次打开选卡界面判定一次，只多 1 个选项',
+    'UI_JokerPickup.ExecuteUbergraph @15–203; UI_RandomJoker.ExecuteUbergraph @947–1106',function(n,i,c)
+    return {extraOptionChance=metric('拾取与流浪商人多 1 个选项的概率',clamp(n*c.value,0,1),'chance')}
+end,'概率最多 100%（5 份）；无论份数只多 1 个选项','verified',
+    '拾取奇术卡多 1 个选项（通常 2 → 3）；流浪商人：3 → 4 个选项。普通随机判定，不受幸运和失败重掷影响；玩家自己丢下的奇术卡再拾取时不判定。')
+
 local ruleApi={register=register,metric=metric,conditional=conditional,clamp=clamp,
     Effects=Effects,health=health,hasShield=hasShield}
 require('HeroRules')(ruleApi)
