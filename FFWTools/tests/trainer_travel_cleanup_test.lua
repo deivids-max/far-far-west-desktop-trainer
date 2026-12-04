@@ -13,7 +13,7 @@ T.test('B04 cleanup continues when IsValid objects expose non-callable old metho
  p:button('x',{text='x',action='x',x=0,y=0,width=90,height=32});p:show()
  local entry=p.buttons.x;poison(entry.host,'SetVisibility');poison(entry.host,'RemoveFromParent');entry.button.OnClicked.Remove={}
  p:dispose();T.eq(p.active,false);T.eq(next(p.buttons),nil);T.eq(e.shared['FFWTools.MousePanel.v1.owner'],nil)
- e.invoke(entry.host,'F_ChildClick');T.eq(hits,0)
+ e.invoke(entry.host,e.releaseEvent);T.eq(hits,0)
  local hooks=0;for _,hs in pairs(e.hooks)do for _,f in ipairs(hs)do if f then hooks=hooks+1 end end end;T.eq(hooks,0)
 end)end)
 T.test('B04 new world rebuilds after old hosts and input restore methods fail',function()engine(function(e)
@@ -49,7 +49,7 @@ T.test('abandon drops old-world routes without resolving any old native method',
  e.controller.SetIgnoreLookInput=forbidden
  e.newController(false)
  p:dispose(true);T.eq(touches,0);T.eq(next(p.buttons),nil);T.eq(e.shared['FFWTools.MousePanel.v1.owner'],nil)
- e.invoke(entry.host,'F_ChildClick');T.eq(touches,0)
+ e.invoke(entry.host,e.releaseEvent);T.eq(touches,0)
 end)end)
 T.test('unloaded game UI classes cannot reach native Create during a map transition',function()engine(function(e)
  local ui=require('TrainerUI').new{read=function()return {values={}}end};ui:toggle('resources')
@@ -77,7 +77,7 @@ end)end)
 T.test('a queued callback after the last route is disposed never reads its stale context',function()engine(function(e)
  local p=panel(e,function()error('disposed action executed')end)
  p:button('x',{text='x',action='x',x=0,y=0,width=90,height=32});p:show()
- local callback=assert(e.hooks['/Game/Interfaces/UI_Template_Button.UI_Template_Button_C:F_ChildClick'][1])
+ local callback=assert(e.hooks['/Game/Interfaces/UI_Template_Button.UI_Template_Button_C:'..e.releaseEvent][1])
  p:dispose(true)
  local reads=0
  local ok,err=pcall(callback,{get=function()reads=reads+1;error('stale queued UObject')end})

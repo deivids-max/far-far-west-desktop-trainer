@@ -18,6 +18,24 @@ T.test('buttons use the template Button_Tab and bind no delegate from Lua',funct
  entry.button.hovered=false;e.click(entry.button);T.eq(actions,1,'a release off the button is not a click')
  p:dispose();e.restore()
 end)
+T.test('one click is one action with either UE4SS 0.4.0.0 signature fix',function()
+ for _,mode in ipairs({'processLocalScriptFunction','processInternal'}) do
+  local e=dofile('FFWTools/tests/overlay_mouse_engine.lua').install();e.scriptHook=mode
+  local actions=0;local p=panel(e,function() actions=actions+1 end)
+  local entry=p:button('x',{text='X',action='x',x=0,y=0,width=90,height=32});p:show()
+  e.click(entry.button);T.eq(actions,1,mode)
+  p:dispose();e.restore()
+ end
+end)
+T.test('builds without the released event keep hooking F_ChildClick',function()
+ local e=dofile('FFWTools/tests/overlay_mouse_engine.lua').install()
+ StaticFindObject('/Game/Interfaces/UI_Template_Button.UI_Template_Button_C:'..e.releaseEvent).destroyed=true
+ local actions=0;local p=panel(e,function() actions=actions+1 end)
+ local entry=p:button('x',{text='X',action='x',x=0,y=0,width=90,height=32});p:show()
+ e.invoke(entry.host,'F_ChildClick');T.eq(actions,1)
+ T.eq(e.hooks['/Game/Interfaces/UI_Template_Button.UI_Template_Button_C:'..e.releaseEvent],nil,'no hook on a missing event')
+ p:dispose();e.restore()
+end)
 T.test('the panel host falls back when UI_Joker_Informations is gone',function()
  local e=dofile('FFWTools/tests/overlay_mouse_engine.lua').install()
  StaticFindObject('/Game/Interfaces/UI_Joker_Informations.UI_Joker_Informations_C').destroyed=true
