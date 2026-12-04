@@ -3,8 +3,13 @@
 local M={}
 local Panel={};Panel.__index=Panel
 local template='/Game/Interfaces/UI_Template_Button.UI_Template_Button_C'
-local clickName='F_ChildClick'
-local clickPath=template..':'..clickName
+-- Game 0.4.0.0: Button_Tab's released event (its name keeps the game's old UI_Journal_Tab
+-- prefix). The engine starts it through the button's delegate, so a UE4SS script hook sees it
+-- with either 0.4.0.0 signature fix. It then calls F_ChildClick from Blueprint bytecode, which
+-- is invisible when the hook sits on UObject::ProcessInternal (the mod 133 hotfix). Older
+-- builds without this event keep hooking F_ChildClick.
+local clickPaths={template..':BndEvt__UI_Journal_Tab_Button_Tab_K2Node_ComponentBoundEvent_0_OnButtonReleasedEvent__DelegateSignature',
+    template..':F_ChildClick'}
 local routes,hook={},nil
 local prefix='FFWTools.MousePanel.v1.'
 local function valid(o)
@@ -48,14 +53,18 @@ local function install()
     local class=StaticFindObject(template)
     if not valid(class) then LoadAsset(template);class=StaticFindObject(template) end
     assert(valid(class),'mouse button template unavailable')
-    local fn=StaticFindObject(clickPath)
-    assert(valid(fn),'mouse click function unavailable')
+    local fn,clickPath
+    for _,path in ipairs(clickPaths) do
+        fn=StaticFindObject(path)
+        if valid(fn) then clickPath=path;break end
+    end
+    assert(clickPath,'mouse click function unavailable')
     local address=fn:GetAddress()
     if not hook or hook.address~=address then
-        if hook then pcall(UnregisterHook,clickPath,hook.pre,hook.post) end
+        if hook then pcall(UnregisterHook,hook.path,hook.pre,hook.post) end
         -- 0.3.0.7 UI_Template_Button F_ChildClick has no parameters, is not a
         -- delegate signature, and jumps straight to return (bytecode @1728).
-        -- The template's Button_Tab calls F_ChildClick on release (game 0.4.0.0).
+        -- Game 0.4.0.0: the released event above runs on release and calls F_ChildClick.
         local pre,post=RegisterHook(clickPath,function(context)
             -- Already-dispatched callbacks can outlive the last released view.
             if not next(routes) then return end
@@ -75,7 +84,7 @@ local function install()
                 owner.options.onAction(entry.action,entry.value)
             end
         end)
-        hook={address=address,pre=pre,post=post}
+        hook={address=address,path=clickPath,pre=pre,post=post}
     end
     return class
 end
@@ -232,7 +241,7 @@ function Panel:dispose(abandon)
     self.menu=nil
     if abandon then self.options={} end
     if not abandon and not next(routes) and hook then
-        pcall(UnregisterHook,clickPath,hook.pre,hook.post);hook=nil
+        pcall(UnregisterHook,hook.path,hook.pre,hook.post);hook=nil
     end
 end
 return M

@@ -76,7 +76,7 @@ function E.install()
         if class.path:find('UI_Template_Button',1,true) then
             -- Game template (0.4.0.0): Button_Tab is wired by the game itself
             -- (OnButtonReleased -> disp_Click -> F_ChildClick on this host), not by Lua.
-            o.Button_Tab=e.object('/Script/UMG.Button');o.Button_Tab.OnClicked.bindings[1]={target=o,name='F_ChildClick',native=true}
+            o.Button_Tab=e.object('/Script/UMG.Button');o.Button_Tab.OnClicked.bindings[1]={target=o,name=e.releaseEvent,native=true}
             o.TextBlock_Text=e.object('/Script/UMG.TextBlock');o.TextBlock_Text.Slot=e.object('HorizontalBoxSlot')
             o.ImageBackground=e.object('/Script/UMG.Image');o.Image_Icon=e.object('/Script/UMG.Image')
             o.HorizontalBox_Content=e.object('/Script/UMG.HorizontalBox');o.WidgetTree.RootWidget=e.object('Overlay')
@@ -98,13 +98,19 @@ function E.install()
     _G.UnregisterHook=function(path,pre) e.hooks[path][pre]=false end
     _G.ModRef={SetSharedVariable=function(_,k,v) e.shared[k]=v end,GetSharedVariable=function(_,k) return e.shared[k] end}
     _G.LoadAsset=function(path) return StaticFindObject(path) end
+    e.releaseEvent='BndEvt__UI_Journal_Tab_Button_Tab_K2Node_ComponentBoundEvent_0_OnButtonReleasedEvent__DelegateSignature'
     function e.invoke(target,name)
         local path='/Game/Interfaces/UI_Template_Button.UI_Template_Button_C:'..name
         for _,fn in ipairs(e.hooks[path] or {}) do if fn then fn({get=function() return target end}) end end
     end
     function e.click(button)
         local bindings={};for _,v in ipairs(button.OnClicked.bindings) do bindings[#bindings+1]=v end
-        for _,v in ipairs(bindings) do e.invoke(v.target,v.name) end
+        for _,v in ipairs(bindings) do
+            e.invoke(v.target,v.name)
+            -- The released event calls F_ChildClick Blueprint-to-Blueprint; a hook on
+            -- ProcessInternal (UE4SS hotfix, mod 133) does not see that inner call.
+            if v.native and e.scriptHook~='processInternal' then e.invoke(v.target,'F_ChildClick') end
+        end
     end
     function e.newController(cursor)
         local pc=e.object('PlayerController');pc.bShowMouseCursor=cursor==true;pc.world=e.object('World')
