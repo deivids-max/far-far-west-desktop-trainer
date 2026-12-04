@@ -11,9 +11,7 @@ for i=1,2 do
     env.StaticFindObject=function() return nil end
     env.FindAllOf=function() return {} end
     env.loadfile=function(path,mode,moduleEnv)
-        if path:match('/UpgradeLimit%.lua$') then return function() return {new=function()
-            return {tick=function() end,stop=function() end,status=function() return {enabled=false} end}
-        end} end end
+        if path:match('/UpgradeLimit%.lua$') then error('UpgradeLimit was removed for game 0.4.0.0') end
         local chunk,err=loadfile(path,mode,moduleEnv)
         if chunk and path:match('/Bridge%.lua$') then return function()
             local b=chunk()

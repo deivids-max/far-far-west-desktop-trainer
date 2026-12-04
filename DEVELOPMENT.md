@@ -1,6 +1,6 @@
 # Development / 开发说明
 
-All runtime Lua modules and required dependencies are under FFWTools/src/FFWTrainer/Scripts. TrainerUI owns selection/search/actions, TrainerView builds the layout, and CanvasView renders native widgets through MousePanel. main.lua owns hotkeys and game-thread scheduling. Progress, Spawner and UpgradeLimit retain the existing gameplay boundaries. Bridge is retained for its settings file helpers; its desktop protocol is not polled by main.lua.
+All runtime Lua modules and required dependencies are under FFWTools/src/FFWTrainer/Scripts. TrainerUI owns selection/search/actions, TrainerView builds the layout, and CanvasView renders native widgets through MousePanel. main.lua owns hotkeys and game-thread scheduling. Progress and Spawner retain the existing gameplay boundaries. Bridge is retained for its settings file helpers; its desktop protocol is not polled by main.lua.
 
 The root package.mjs exports buildRelease({ root, outputDirectory, JSZip }). package-manifest.json is the explicit allowlist; release.json provides the version. Node.js and JSZip 3.10.1 are development dependencies. The API produces runtime/source ZIPs and SHA-256 manifests without launching a process or the game. No GUI compilation is needed.
 

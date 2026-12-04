@@ -41,17 +41,12 @@ package.preload.UEHelpers=function() return {GetPlayerController=function() retu
 -- Keep real private module loading, card preview, spawn and JSON protocol.
 -- Replace only native progression (covered by trainer_progress_test) and IO.
 local realLoad=loadfile
-local files,applied,limitCalls={},0,0
+local files,applied={},0
 local progressBackend={
     entries=function() return {{id='gold',type='resource',category='resource',nameZh='金币',nameEn='Gold',min=0,max=9999999},
         {id='itemIceLevel',type='level',category='magic',nameZh='冰霜魔法等级',nameEn='Frost magic level',min=1,max=100}} end,
     read=function() return {canApply=true,values={gold={value=5,raw=5}},messageZh='就绪',messageEn='Ready'} end,
     apply=function(id,value) applied=applied+1;eq(id,'gold');eq(value,'6');return true,'已请求保存',{messageEn='Save requested.'} end}
-local limit={enabled=false}
-function limit:tick() end
-function limit:stop() self.enabled=false end
-function limit:status() return {enabled=self.enabled,active=self.enabled,messageZh='额度开关',messageEn='Budget switch'} end
-function limit:setEnabled(value) limitCalls=limitCalls+1;self.enabled=value;return true,'完成','Done' end
 loadfile=function(path,mode,env)
     if path:match('/CanvasView%.lua$') then return function() return {new=function(options)
         local r={inputs={},values={},attached=false,getController=options.getController}
@@ -71,7 +66,7 @@ loadfile=function(path,mode,env)
         return r
     end} end end
     if path:match('/Progress%.lua$') then return function() return progressBackend end end
-    if path:match('/UpgradeLimit%.lua$') then return function() return {new=function() return limit end} end end
+    if path:match('/UpgradeLimit%.lua$') then error('UpgradeLimit was removed for game 0.4.0.0') end
     local chunk,err=realLoad(path,mode,env)
     if chunk and path:match('/Bridge%.lua$') then return function()
         local b=chunk();b.readFile=function(p) return files[p:match('([^/]+)$')] end
@@ -85,7 +80,7 @@ local mod=dofile(arg[1] or 'FFWTools/src/FFWTrainer/Scripts/main.lua')
 local Json=dofile('FFWTools/src/FFWTrainer/Scripts/Json.lua')
 eq(type(keys[Key.F2]),'function');eq(type(keys[Key.F4]),'function')
 eq(controller.bShowMouseCursor,false,'closed trainer leaves input alone')
-eq(applied,0);eq(#generated,0);eq(limitCalls,0)
+eq(applied,0);eq(#generated,0)
 local refresh=mod.Locale.refresh;local cultureCalls=0
 mod.Locale.refresh=function()cultureCalls=cultureCalls+1 end
 now=now+1;mod.update();eq(cultureCalls,0,'closed trainer must not poll a native language UFunction')
@@ -110,15 +105,15 @@ eq(Json.decode(files['settings.json']).spawnMode,'direct');eq(Json.decode(files[
 mod.action('section','jokers');now=now+3;keys[Key.F3]();eq(directGranted,1);eq(#generated,2)
 mod.action('section','resources');mod.renderer.values.target='6';keys[Key.F1]();eq(applied,1)
 mod.update();eq(applied,1,'refresh does not save')
-mod.action('section','settings');mod.action('unlimited');eq(limit.enabled,false);eq(limitCalls,0,'game 0.4.0.0: no budget switch')
+mod.action('section','settings');mod.action('unlimited') -- game 0.4.0.0: no budget switch; the action is ignored
 eq(Json.decode(files['settings.json']).unlimited,nil)
 keys[Key.F7]();eq(mod.visible,false);keys[Key.F1]();keys[Key.F3]();eq(applied,1);eq(#generated,2)
 keys[Key.F4]();mod.renderer.values.query='UpgradeDamage';mod.update();keys[Key.F3]();eq(#generated,2)
 pawn.GetFullName=function() return 'BP_Player_Lobby_C /Game/Levels/L_Lobby.L_Lobby:PersistentLevel.Local' end
 now=now+3;mod.renderer.values.query='LightWeight';mod.update();keys[Key.F3]();eq(#generated,2);eq(mod.ui:model().canSpawn,false)
-mod.stop();eq(mod.enabled,false);eq(limit.enabled,false);eq(mod.errors,0)
+mod.stop();eq(mod.enabled,false);eq(mod.errors,0)
 keys={};local reloaded=dofile(arg[1] or 'FFWTools/src/FFWTrainer/Scripts/main.lua')
-eq(reloaded.ui.spawnMode,'direct','saved mode restored on startup');reloaded.update();eq(limitCalls,0,'no budget switch to restore')
+eq(reloaded.ui.spawnMode,'direct','saved mode restored on startup');reloaded.update()
 eq(applied,1);reloaded.stop();
 -- Delayed game-thread work must not turn a burst of key presses into a spawn backlog.
 keys={};pawn.GetFullName=function() return 'BP_Player_C /Game/Levels/L_Map_FarWest.L_Map_FarWest:PersistentLevel.Player' end

@@ -13,12 +13,10 @@ local progress={entries=function()return {entry('gold'),entry('souls')}end,
  read=function()return {canApply=true,values={gold={value=5},souls={value=13}}}end,
  apply=function(id,value)applied[#applied+1]={id=id,value=value};return true,'ok',{messageEn='ok'}end}
 local locale={choose=function(_,en)return en end,refresh=function()end}
-local stopped=0
-local limit={status=function()return {enabled=false}end,tick=function()end,stop=function()stopped=stopped+1 end}
 local renderer
 local fake={Progress=progress,Spawner={context=function()return {}end},Inventory={},Locale=locale,
  Bridge={readFile=function()end,writeFile=function()return true end},
- UpgradeLimit={new=function()return limit end},TrainerView={layout=function()end},
+ TrainerView={layout=function()end},
  CanvasView={new=function(options)
   renderer={options=options,inputs={},values={}}
   function renderer:render(model)

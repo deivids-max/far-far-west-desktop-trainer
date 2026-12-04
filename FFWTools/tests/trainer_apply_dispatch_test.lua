@@ -41,17 +41,12 @@ package.preload.UEHelpers=function() return {GetPlayerController=function() retu
 -- Keep real private module loading, card preview, spawn and JSON protocol.
 -- Replace only native progression (covered by trainer_progress_test) and IO.
 local realLoad=loadfile
-local files,applied,limitCalls={},0,0
+local files,applied={},0
 local progressBackend={
     entries=function() return {{id='gold',type='resource',category='resource',nameZh='金币',nameEn='Gold',min=0,max=9999999},
         {id='itemIceLevel',type='level',category='magic',nameZh='冰霜魔法等级',nameEn='Frost magic level',min=1,max=100}} end,
     read=function() return {canApply=true,values={gold={value=5,raw=5}},messageZh='就绪',messageEn='Ready'} end,
     apply=function(id,value) applied=applied+1;eq(id,'gold');eq(value,'6');return true,'已请求保存',{messageEn='Save requested.'} end}
-local limit={enabled=false}
-function limit:tick() end
-function limit:stop() self.enabled=false end
-function limit:status() return {enabled=self.enabled,active=self.enabled,messageZh='额度开关',messageEn='Budget switch'} end
-function limit:setEnabled(value) limitCalls=limitCalls+1;self.enabled=value;return true,'完成','Done' end
 loadfile=function(path,mode,env)
     if path:match('/CanvasView%.lua$') then return function() return {new=function(options)
         local r={inputs={},values={},attached=false,getController=options.getController}
@@ -71,7 +66,7 @@ loadfile=function(path,mode,env)
         return r
     end} end end
     if path:match('/Progress%.lua$') then return function() return progressBackend end end
-    if path:match('/UpgradeLimit%.lua$') then return function() return {new=function() return limit end} end end
+    if path:match('/UpgradeLimit%.lua$') then error('UpgradeLimit was removed for game 0.4.0.0') end
     local chunk,err=realLoad(path,mode,env)
     if chunk and path:match('/Bridge%.lua$') then return function()
         local b=chunk();b.readFile=function(p) return files[p:match('([^/]+)$')] end
